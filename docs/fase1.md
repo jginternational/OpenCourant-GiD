@@ -14,6 +14,9 @@ Ejecutado:
 En Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`), sin GiD:
 - `tests/test_tubo.py` y `tests/test_tarjetas.py`.
 - `tests/test_lanzador.py`: `opencourant.unix.bat` con los argumentos que pasa GiD, con espacios y acentos en las rutas.
+- Los `.rad` que GiD escribe en Windows: el tubo de `test_problemtype_tubo.py` da en Linux lo mismo que `test_tubo.py`
+  (70,33 mm; 0,8729; 0,4746 GPa) y el de la guía, 73,3 mm; 0,95; 0,54 GPa. Todos con 0 errores y 0 avisos.
+- GiD (en Windows) lee bien los resultados calculados en Linux, con `tests/test_gid_post.py`.
 
 Sin comprobar: el aspecto y manejo de las ventanas (árbol, elegir la carpeta, mensajes, salida del cálculo) y GiD para Linux.
 

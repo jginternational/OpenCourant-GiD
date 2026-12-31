@@ -43,7 +43,7 @@ Tubo cuadrado de acero de 80 x 80 x 240 mm y 1,5 mm de espesor, con 100 kg en el
    horizontales y 30 en las verticales. Al mallar deben salir 1240 nodos y 1200 elementos.
 5. **Calcular y ver los resultados.** Son 11 pasos, de 0 a 10 ms. Tarda menos de un minuto.
 
-En Windows da un acortamiento máximo de 73,9 mm, una deformación plástica de 0,95 y un von Mises de 0,54 GPa.
+En Windows da un acortamiento máximo de 73,9 mm, una deformación plástica de 0,95 y un von Mises de 0,54 GPa; en Linux, 73,3 mm, 0,95 y 0,54 GPa.
 `tests/test_problemtype_guia.py` ejecuta este mismo ejemplo sin ventanas.
 
 Tus valores pueden variar: este tubo es perfecto y pandea según el redondeo. Con solo cambiar el orden de los elementos

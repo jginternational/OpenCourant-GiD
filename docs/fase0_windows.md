@@ -34,7 +34,7 @@ idénticos a los de `latest-20261011`: diferencia 0 en desplazamiento nodal y de
 
 Por tanto la versión no influye en este caso: la diferencia con las referencias viene de la plataforma. Los binarios de
 Windows están compilados con Intel (lo dice la cabecera del `.out`) y los de Linux llevan el sufijo `_gf`. No se ha separado
-el compilador del sistema operativo ni del equipo, ni se ha corrido el tubo imperfecto en Linux.
+el compilador del sistema operativo ni del equipo.
 
 ### Sensibilidad a la numeración
 Misma geometría en Windows, otra numeración; diferencia máxima frente al original en t = 10 ms:
@@ -54,7 +54,10 @@ Se mantiene el tubo perfecto con referencias por plataforma en `tests/test_tubo.
 
 ### Linux
 Repetido el 31-12-2026 en WSL2 (Ubuntu 24.04, Python 3.12, OpenCourant `latest-20261005`): `test_tubo.py` da las
-referencias de Linux (70,33 mm; 0,8729; 0,4746 GPa). `run_case.py` y `tools/run_case.sh` dan el mismo `.post.res`.
+referencias de Linux (70,33 mm; 0,8729; 0,4746 GPa). `run_case.py` y `tools/run_case.sh` dan el mismo `.post.res`, y con 2 y 4 hilos sale
+idéntico. El tubo con imperfección de 1 mm da lo mismo en Linux y en Windows en los 11 pasos (diferencia menor que 0,01 %):
+81,807 mm; 0,7877; 0,4728 GPa. La diferencia entre plataformas aparece solo en el tubo perfecto, por su sensibilidad al
+redondeo.
 
 ### Python
 GiD 18.2.0-IR trae Python (`scripts/tohil/windows/x64/python`; proc `GiD_Python_GetPythonExe`). `run_case.py` corre con él
