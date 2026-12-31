@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Starter -> Engine -> anim_to_vtk -> post de GiD, sin bash (equivalente a run_case.sh).
+"""Starter -> Engine -> anim_to_vtk -> post de GiD, sin bash.
 
-Uso: run_case.py CASO   (en la carpeta con CASO_0000.rad y CASO_0001.rad)
-Variables: OC = carpeta de OpenCourant (obligatoria); OMP_NUM_THREADS = hilos (4 por defecto).
+Uso: run_case.py CASO [--salida MODELO] [--oc CARPETA] [--hilos N]
+Se ejecuta en la carpeta con CASO_0000.rad y CASO_0001.rad, y deja MODELO.post.msh y MODELO.post.res.
+Sin --oc usa la variable OC; sin --hilos, OMP_NUM_THREADS o 4. Los errores salen por stderr (GiD los
+muestra) y los avisos del Starter quedan en MODELO.warn.
 """
+import argparse
 import gzip
 import os
 import re
@@ -18,10 +21,12 @@ import vtk2gid
 PLATFORMS = {"win32": ("win64.exe", "win64"), "linux": ("linux64_gf", "linux64")}
 
 
-def solver_env(oc, lib):
+def solver_env(oc, lib, hilos=None):
     env = dict(os.environ)
     env["RAD_CFG_PATH"] = str(oc / "hm_cfg_files")
     env["RAD_H3D_PATH"] = str(oc / "extlib/h3d/lib" / lib)
+    if hilos:
+        env["OMP_NUM_THREADS"] = str(hilos)
     env.setdefault("OMP_NUM_THREADS", "4")
     if sys.platform == "win32":
         env["KMP_STACKSIZE"] = "400m"
@@ -38,11 +43,12 @@ def read_text(path):
     return Path(path).read_text(encoding="utf-8", errors="replace") if Path(path).exists() else ""
 
 
-def run_case(case, cwd=".", oc=None):
-    cwd = Path(cwd).resolve()
+def run_case(case, salida=None, oc=None, hilos=None):
+    cwd = Path.cwd()
+    salida = salida or case
     oc = Path(oc or os.environ.get("OC") or sys.exit("define OC con la carpeta de OpenCourant")).resolve()
     suffix, lib = PLATFORMS[sys.platform]
-    env = solver_env(oc, lib)
+    env = solver_env(oc, lib, hilos)
 
     def program(name):
         path = oc / "exec" / f"{name}_{suffix}"
@@ -54,15 +60,24 @@ def run_case(case, cwd=".", oc=None):
     for old in cwd.iterdir():
         if re.fullmatch(re.escape(case) + r"A\d{3}(\.gz|\.vtk)?", old.name):
             old.unlink()
+    for name in (f"{salida}.post.msh", f"{salida}.post.res", f"{salida}.warn", f"{case}_0000.out", f"{case}_0001.out"):
+        (cwd / name).unlink(missing_ok=True)
 
-    code = subprocess.run([program("starter"), "-i", f"{case}_0000.rad", "-np", "1"], cwd=cwd, env=env).returncode
+    # stderr del solver a stdout: GiD toma por error cualquier cosa que llegue a stderr
+    def solve(name, *args):
+        sys.stdout.flush()
+        return subprocess.run([program(name), *args], cwd=cwd, env=env, stderr=subprocess.STDOUT).returncode
+
+    code = solve("starter", "-i", f"{case}_0000.rad", "-np", "1")
     listing = read_text(cwd / f"{case}_0000.out")
     if code or not re.search(r"^ +0 ERROR\(S\)", listing, re.M):
         sys.exit(f"Starter con errores (codigo {code}), revisar {case}_0000.out")
     if not re.search(r"^ +0 WARNING\(S\)", listing, re.M):
-        print(f"AVISO: el Starter da avisos, revisar {case}_0000.out", file=sys.stderr)
+        msg = f"El Starter da avisos: revisar {case}_0000.out"
+        print("AVISO:", msg)
+        (cwd / f"{salida}.warn").write_text(msg + "\n", encoding="utf-8")
 
-    code = subprocess.run([program("engine"), "-i", f"{case}_0001.rad"], cwd=cwd, env=env).returncode
+    code = solve("engine", "-i", f"{case}_0001.rad")
     if code or "NORMAL TERMINATION" not in read_text(cwd / f"{case}_0001.out"):
         sys.exit(f"Engine no termino bien (codigo {code}), revisar {case}_0001.out")
 
@@ -82,10 +97,14 @@ def run_case(case, cwd=".", oc=None):
 
     with ThreadPoolExecutor(4) as pool:
         steps = list(pool.map(convert, anims))
-    vtk2gid.main(str(cwd / case), steps)
+    vtk2gid.main(str(cwd / salida), steps)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    run_case(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("caso")
+    parser.add_argument("--salida")
+    parser.add_argument("--oc")
+    parser.add_argument("--hilos", type=int)
+    a = parser.parse_args()
+    run_case(a.caso, a.salida, a.oc, a.hilos)

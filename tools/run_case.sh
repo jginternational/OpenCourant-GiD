@@ -15,4 +15,4 @@ steps=()
 shopt -s nullglob
 for z in "${case_name}"A[0-9][0-9][0-9].gz; do gunzip -f "$z"; done
 for a in "${case_name}"A[0-9][0-9][0-9]; do "$OC/exec/anim_to_vtk_linux64_gf" "$a" > "$a.vtk"; steps+=("$a.vtk"); done
-python3 "$tools/vtk2gid.py" "$case_name" "${steps[@]}"
+python3 "$tools/../opencourant.gid/tools/vtk2gid.py" "$case_name" "${steps[@]}"

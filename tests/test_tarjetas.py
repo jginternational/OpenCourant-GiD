@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-RUNNER = next(p for p in (root / "opencourant.gid/tools/run_case.py", root / "tools/run_case.py") if p.exists())
+RUNNER = root / "opencourant.gid/tools/run_case.py"
 sys.path.insert(0, str(RUNNER.parent))
 from vtk2gid import read_vtk
 

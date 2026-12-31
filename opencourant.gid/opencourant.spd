@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opencourant_data version="0.1">
+  <units/>
+  <container n="unidades" pn="Unidades">
+    <value n="unidad_malla" pn="Unidad de la geometría" unit_mesh_definition="1"/>
+  </container>
+
+  <container n="analisis" pn="Análisis">
+    <value n="tiempo_final" pn="Tiempo final" v="10" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
+    <value n="hilos" pn="Hilos" v="4" string_is="integer" help="Número de hilos del Engine"/>
+  </container>
+
+  <include path="xml/materiales.xml"/>
+
+  <container n="propiedades" pn="Propiedades">
+    <blockdata n="lamina" name="Lamina" sequence="1" editable_name="unique" morebutton="0" help="/PROP/SHELL con formulación QEPH (Ishell=24)">
+      <value n="espesor" pn="Espesor" v="1.5" unit_magnitude="L" units="mm" string_is="double_positive_non_zero"/>
+      <value n="nip" pn="Puntos de integración" v="5" string_is="integer" help="Puntos en el espesor"/>
+    </blockdata>
+  </container>
+
+  <condition n="parts" pn="Parts" ov="surface" ovm="element" ov_element_types="triangle,quadrilateral" help="Pieza: grupo de láminas con su propiedad y su material">
+    <value n="propiedad" pn="Propiedad" editable="0" v="Lamina" values="[OpenCourant::Nombres %W lamina]"/>
+    <value n="material" pn="Material" editable="0" v="Acero" values="[OpenCourant::Nombres %W material]"/>
+  </condition>
+
+  <container n="iniciales" pn="Condiciones iniciales">
+    <condition n="velocidad" pn="Velocidad" ov="point,line,surface" ovm="node" help="Velocidad inicial de los nodos (/INIVEL/TRA)">
+      <value n="vx" pn="Vx" v="0.0" unit_magnitude="Velocity" units="m/s" string_is="double"/>
+      <value n="vy" pn="Vy" v="0.0" unit_magnitude="Velocity" units="m/s" string_is="double"/>
+      <value n="vz" pn="Vz" v="0.0" unit_magnitude="Velocity" units="m/s" string_is="double"/>
+    </condition>
+  </container>
+
+  <container n="masas" pn="Masas">
+    <condition n="masa" pn="Masa añadida" ov="point,line,surface" ovm="node" help="Masa concentrada en los nodos (/ADMAS)">
+      <value n="reparto" pn="La masa es" v="total" editable="0" values="total,nodo" dict="total,Total del grupo,nodo,De cada nodo"/>
+      <value n="valor" pn="Masa" v="1.0" unit_magnitude="M" units="kg" string_is="double_positive_non_zero"/>
+    </condition>
+  </container>
+
+  <container n="paredes" pn="Paredes rígidas">
+    <condition n="pared" pn="Plano rígido" ov="point,line,surface" ovm="node" help="Plano infinito y fijo, sin rozamiento (/RWALL/PLANE). El grupo son los nodos que pueden tocarlo">
+      <value n="px" pn="Punto X" v="0.0" unit_magnitude="L" units="mm" string_is="double"/>
+      <value n="py" pn="Punto Y" v="0.0" unit_magnitude="L" units="mm" string_is="double"/>
+      <value n="pz" pn="Punto Z" v="0.0" unit_magnitude="L" units="mm" string_is="double"/>
+      <value n="nx" pn="Normal X" v="0.0" string_is="double" help="La normal apunta hacia la pieza"/>
+      <value n="ny" pn="Normal Y" v="0.0" string_is="double" help="La normal apunta hacia la pieza"/>
+      <value n="nz" pn="Normal Z" v="1.0" string_is="double" help="La normal apunta hacia la pieza"/>
+      <value n="distancia" pn="Distancia de búsqueda" v="0.0" unit_magnitude="L" units="mm" string_is="double_positive" help="Además del grupo, cuentan los nodos que están a menos de esta distancia"/>
+    </condition>
+  </container>
+
+  <container n="salidas" pn="Salidas">
+    <value n="dt_anim" pn="Intervalo de resultados" v="1" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
+    <value n="dt_th" pn="Intervalo de historias" v="0.1" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
+    <value n="vonmises" pn="Tensión de von Mises" v="Yes" values="Yes,No"/>
+    <value n="plastica" pn="Deformación plástica" v="Yes" values="Yes,No"/>
+    <value n="vel" pn="Velocidad" v="Yes" values="Yes,No"/>
+  </container>
+</opencourant_data>

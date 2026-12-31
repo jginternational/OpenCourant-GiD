@@ -6,7 +6,7 @@ Uso: GID=<carpeta de GiD> python tests/test_gid_mixto.py
 import sys, tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "opencourant.gid/tools"))
 import vtk2gid
 from gid_offscreen import run_tcl
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Infoproblemtype version="1.0">
+  <Program>
+    <Name>opencourant</Name>
+    <Version>0.1</Version>
+    <MinimumGiDVersion>18.2.0</MinimumGiDVersion>
+    <CustomLibAutomatic>1</CustomLibAutomatic>
+    <CustomLibNativeGroups>1</CustomLibNativeGroups>
+    <ShortDescription>Interfaz para OpenCourant (FEM explícito)</ShortDescription>
+    <Description>Prepara modelos de láminas para OpenCourant, lanza el cálculo y carga los resultados. OpenCourant se instala aparte.</Description>
+    <NewsInVersion version="0.1" date="2026-12-31">Primera versión: láminas, Johnson-Cook, velocidad inicial, masa añadida y pared rígida plana.</NewsInVersion>
+  </Program>
+</Infoproblemtype>

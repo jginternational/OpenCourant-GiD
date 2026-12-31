@@ -7,7 +7,7 @@ Antes: python tests/test_tubo.py CARPETA. Deja una imagen por paso y campo en CA
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "opencourant.gid/tools"))
 from gid_offscreen import run_tcl
 from vtk2gid import read_vtk
 
