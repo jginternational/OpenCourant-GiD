@@ -34,7 +34,12 @@ with folder as d:
     }
     assert Path(d, "TUBE.post.res").stat().st_size > 0
 
-expected = {"max |dz| (mm)": 70.33, "max def. plastica": 0.873, "max von Mises (GPa)": 0.475}
+# Referencias por plataforma: el tubo perfecto pandea segun el redondeo y cada compilacion da su valor.
+# linux: latest-20261005. win32: identico con latest-20261005 y latest-20261011. Ver docs/fase0_windows.md
+expected = {
+    "linux": {"max |dz| (mm)": 70.33, "max def. plastica": 0.873, "max von Mises (GPa)": 0.475},
+    "win32": {"max |dz| (mm)": 72.44, "max def. plastica": 0.8941, "max von Mises (GPa)": 0.506},
+}[sys.platform]
 bad = counts != [0, 0] or steps != 11
 print(f"{'MAL' if bad else 'ok '} Starter: {counts[0]} errores, {counts[1]} avisos; {steps} pasos (referencia 11)")
 for name, ref in expected.items():
