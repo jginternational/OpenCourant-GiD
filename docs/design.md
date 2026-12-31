@@ -23,7 +23,7 @@
 | Output | animation fields, time histories | `/ANIM/*`, `/TH/*` | 1 |
 
 ## Files
-See [phase1.md](phase1.md), [phase2.md](phase2.md) and [phase3.md](phase3.md). A `.transform` file will only be needed when a field of the
+See [phase1.md](phase1.md), [phase2.md](phase2.md), [phase3.md](phase3.md) and [phase4.md](phase4.md). A `.transform` file will only be needed when a field of the
 tree changes its name: until then GiD updates the saved models by itself.
 
 ## Execution and postprocessing
@@ -33,6 +33,7 @@ Launcher: Starter, Engine, `anim_to_vtk` for each step, `vtk2gid.py`. Result: `<
 1. Shells. The tube built in GiD reproduces `tests/test_tube.py` and can be viewed in the postprocessor.
 2. Solids, constraints, loads, contact and rigid bodies. One case of our own per card, without warnings.
 3. Windows, installation, our own examples, help.
+4. Look: icons, toolbar and the colours of OpenCourant. Readable on the light and dark themes of GiD.
 
 ## Open points
 - Should the `hm_cfg_files` definitions be reused to generate the tree? They are part of an AGPL repository.

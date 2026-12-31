@@ -30,7 +30,8 @@ Variables: `OC` = OpenCourant folder; `GID` = GiD folder. Python 3 is enough, wi
 | `tests/test_problemtype_data.py` | GID, OC | units, several Parts, error messages, saving and reopening |
 | `tests/test_problemtype_solids.py [FOLDER]` | GID, OC | solids, supports, loads, contact and rigid bodies, with known solutions |
 | `tests/test_problemtype_contact.py` | GID, OC | self-contact of shells and a rigid body in the tube |
-| `tests/test_problemtype_windows.py` | GID | menu, tree and unloading of the problemtype, with GiD minimised |
+| `tests/test_problemtype_windows.py` | GID | menu, toolbar, tree, icons and unloading of the problemtype, with GiD minimised |
+| `tests/test_icons.py` | | the icons: up to date, all found, none left over, and only what GiD can draw |
 
 In PowerShell:
 ```powershell
@@ -50,10 +51,17 @@ waits for the user.
   add its checks to `tests/test_examples.py`.
 - `opencourant.gid/help/` is built from `docs/guide.md`. After changing the guide, run `python tools/build_help.py`.
 
+## Icons, menu and toolbar
+- `tools/build_icons.py` draws every icon in `opencourant.gid/images/`: 18 px for the tree, and 24 px in `toolbar/` for
+  the toolbar and the menu. Do not edit the `.svg` files: change the script and run it. Colours and limits of the
+  drawings are in [phase4.md](phase4.md).
+- The tree takes them by name (`icon="name"` in the `.spd`); the menu and the toolbar are in `scripts/gui.tcl`.
+- GiD caches the icons of the tree until it restarts. Look at the result with the light and the dark theme.
+
 ## Making a release
 1. Raise the version in `opencourant.xml` and `opencourant.spd` (both the same) and add a `NewsInVersion`.
 2. Run `python tools/make_release.py`. It leaves `output/opencourant-VERSION.zip`, only with files that git tracks, and
-   stops if the versions differ or the help is out of date.
+   stops if the versions differ or the help or the icons are out of date.
 3. Run the tests on Windows and Linux.
 
 ## Rules

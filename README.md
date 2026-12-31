@@ -6,7 +6,7 @@ results in the GiD postprocessor.
 
 ![Square tube against a rigid wall: plastic strain at 10 ms](docs/img/tube.png)
 
-**Version 0.3, in development.**
+**Version 0.4, in development.**
 
 ## What it includes
 - Shells with 3 and 4 nodes, tetrahedra and hexahedra, all linear, organised in Parts (group + property + material).
@@ -15,7 +15,7 @@ results in the GiD postprocessor.
 - Contact between parts and self-contact, with friction. Rigid bodies.
 - Initial velocity, added mass (total or per node) and flat rigid walls.
 - Input in any GiD unit; the model is always written in kg, mm and ms.
-- Three examples and the user guide, in the OpenCourant menu.
+- Three examples and the user guide, in the OpenCourant menu. A toolbar for the usual steps, and icons in the data tree.
 - Results: displacement, velocity, von Mises stress, plastic strain and contact forces.
 
 ## Requirements
@@ -50,7 +50,8 @@ The [user guide](docs/guide.md) explains the data tree and builds the tube in th
 - [Development and tests](docs/development.md): how it works and how to run the tests.
 - [Design and phases](docs/design.md), [verified .rad format](docs/rad_format.md).
 - Reports: [phase 0, calculation chain](docs/phase0_windows.md); [phase 1, shell problemtype](docs/phase1.md);
-  [phase 2, solids, loads and contact](docs/phase2.md); [phase 3, examples, help and installation](docs/phase3.md).
+  [phase 2, solids, loads and contact](docs/phase2.md); [phase 3, examples, help and installation](docs/phase3.md);
+  [phase 4, look of the interface](docs/phase4.md).
 
 ## Licence
 [MIT](LICENSE): free to use, change and distribute, without any warranty. OpenCourant is a separate program, licensed under AGPL v3.

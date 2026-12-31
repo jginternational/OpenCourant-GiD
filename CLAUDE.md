@@ -11,8 +11,11 @@ format: `docs/rad_format.md`.
 ## Status (31 December 2026)
 - `reference/make_tube.py` writes a case that runs with 0 errors and 0 warnings (Linux and Windows).
 - `opencourant.gid/` is the problemtype: shells (phase 1), solids, loads, contact and rigid bodies (phase 2), examples, help
-  and installation (phase 3). See `docs/phase1.md`, `docs/phase2.md` and `docs/phase3.md` for what has and has not been checked.
+  and installation (phase 3), icons, toolbar and OpenCourant colours (phase 4). See `docs/phase1.md` to `docs/phase4.md` for what
+  has and has not been checked.
 - After changing `docs/guide.md`, run `python tools/build_help.py`. `tools/make_release.py` makes the zip.
+- The icons are drawn by `tools/build_icons.py` (never edit the `.svg` files); `tests/test_icons.py` checks them without GiD.
+  Menu and toolbar: `opencourant.gid/scripts/gui.tcl`.
 - `opencourant.gid/tools/run_case.py` chains Starter, Engine, anim_to_vtk and `vtk2gid.py` (Windows and Linux).
   `tools/run_case.sh` does the same on Linux and is what `tests/test_tube.py` uses there.
 - `tests/test_launcher.py` tests `run_case.py` and the `.unix.bat` without GiD.

@@ -9,14 +9,23 @@ and images. The images are copied next to the page, and links to other documents
 import html, re, sys
 from pathlib import Path
 
+import build_icons
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE, HELP = ROOT / "docs/guide.md", ROOT / "opencourant.gid/help"
 REPOSITORY = "https://github.com/jginternational/OpenCourant-GiD/blob/main/docs/"
-STYLE = """body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#222;background:#fff}
-h1,h2{line-height:1.2}h2{margin-top:2.2rem;border-bottom:1px solid #ccc}code{background:#eee;padding:.1em .3em;border-radius:3px}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
-th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
-@media(prefers-color-scheme:dark){body{color:#ddd;background:#1c1c1c}code,th{background:#333}a{color:#7bbcf0}}"""
+# colours of the OpenCourant branding, as in tools/build_icons.py
+STYLE = """:root{--green:#10B981;--ink:#1E2A36;--text:#2b3743;--soft:#5d6b79;--line:#d9e0e6;--tint:#f2f6f8;--page:#fff;--link:#047857}
+@media(prefers-color-scheme:dark){:root{--ink:#f3f6f8;--text:#d5dce3;--soft:#9aa7b4;--line:#33414f;--tint:#1c2733;--page:#141c24;--link:#34d399}}
+body{font:16px/1.6 system-ui,"Segoe UI",sans-serif;max-width:52rem;margin:0 auto;padding:0 1.25rem 4rem;color:var(--text);background:var(--page)}
+header{display:flex;align-items:center;gap:.7rem;padding:1.1rem 0;border-bottom:3px solid var(--green);color:var(--ink);font-weight:600}
+header svg{width:2rem;height:2rem;flex:none}header span{color:var(--soft);font-weight:400}
+h1,h2,h3{color:var(--ink);line-height:1.2}h1{font-size:2rem;margin:2rem 0 1rem}
+h2{font-size:1.35rem;margin-top:2.6rem;padding-left:.7rem;border-left:4px solid var(--green)}
+a{color:var(--link)}code{font:.9em Consolas,ui-monospace,monospace;background:var(--tint);border:1px solid var(--line);padding:.05em .3em;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95em}th,td{border-bottom:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{color:var(--ink);background:var(--tint);border-bottom:2px solid var(--green)}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}li{margin:.2rem 0}"""
 
 
 def inline(text):
@@ -91,6 +100,8 @@ def build():
     title = re.match(r"# (.*)", markdown)[1]
     page = (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>OpenCourant in GiD: {title}</title>\n'
             f"<style>\n{STYLE}\n</style>\n</head>\n<body>\n<!-- built by tools/build_help.py from docs/guide.md: do not edit -->\n"
+            f'<header><svg viewBox="0 0 24 24" aria-hidden="true">{build_icons.ICONS["ico"]}</svg>'
+            f"OpenCourant in GiD <span>User guide</span></header>\n"
             f"{convert(markdown)}\n</body>\n</html>\n")
     files = {"guide.html": page.encode()}
     for name in re.findall(r"!\[[^]]*\]\(img/([^)]+)\)", markdown):

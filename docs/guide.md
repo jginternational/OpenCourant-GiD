@@ -1,9 +1,9 @@
 # User guide
 
-![The ball example in GiD, with the data tree on the left](img/window.png)
+![The ball example in GiD, with the OpenCourant toolbar and the data tree on the left](img/window.png)
 
 ## First steps
-1. Choose the problem type in **Data > Problem type > opencourant**. The data tree opens and an **OpenCourant** menu appears.
+1. Choose the problem type in **Data > Problem type > opencourant**. The data tree opens, and an **OpenCourant** menu and toolbar appear.
 2. Open **OpenCourant > Examples > Tube against a wall**. It draws, fills in and meshes a complete model.
 3. Save it and choose **Calculate > Calculate** (F5). The first time, GiD asks for the OpenCourant folder: the one that
    contains `exec` and `hm_cfg_files`. To change it later, use **OpenCourant > OpenCourant folder...**
@@ -16,6 +16,11 @@
 4. Mesh with linear triangles or quadrilaterals (shells), tetrahedra or hexahedra (solids). If you change the groups after meshing, mesh again.
 5. Save the model and choose **Calculate > Calculate** (F5).
 6. When it finishes, choose **Files > Postprocess**.
+
+## Toolbar
+The OpenCourant bar follows the workflow from top to bottom: show or hide the data tree; go to Materials, Properties,
+Shell parts, Solid parts, Constraints and loads or Contacts; generate the mesh, calculate and read the output of the
+calculation; open this guide. Like any GiD toolbar, it can be moved or hidden in **Utilities > Tools > Toolbars**.
 
 ## Data tree
 | Section | What you enter | Notes |
