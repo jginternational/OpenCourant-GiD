@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+/salidas/
 # salidas del solver y del postproceso
 *.rst
 *.out

@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Regresion de la cadena completa. Uso: python3 tests/test_tubo.py   (con la variable OC definida)
+"""Regresion de la cadena completa. Uso: python3 tests/test_tubo.py [CARPETA]   (con la variable OC definida)
+
+Con CARPETA, los ficheros del calculo se conservan ahi; si no, van a una carpeta temporal.
 
 En Windows usa tools/run_case.py; en Linux, tools/run_case.sh.
 """
-import re, subprocess, sys, tempfile
+import contextlib, re, subprocess, sys, tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "tools"))
 from vtk2gid import read_vtk
 
-with tempfile.TemporaryDirectory() as d:
+if len(sys.argv) > 1:
+    Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)
+    folder = contextlib.nullcontext(str(Path(sys.argv[1]).resolve()))
+else:
+    folder = tempfile.TemporaryDirectory()
+with folder as d:
     subprocess.run([sys.executable, root / "referencia/genera_tubo.py"], cwd=d, check=True)
     runner = [sys.executable, root / "tools/run_case.py"] if sys.platform == "win32" else [root / "tools/run_case.sh"]
     subprocess.run(runner + ["TUBE"], cwd=d, check=True, stdout=subprocess.DEVNULL)

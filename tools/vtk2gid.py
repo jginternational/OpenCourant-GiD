@@ -82,10 +82,6 @@ def main(base, paths):
 
     with open(base + ".post.res", "w") as f:
         f.write("GiD Post Results File 1.0\n")
-        for kind in keep:
-            name, _ = KINDS[kind]
-            f.write(f'GaussPoints "gp_{name}" ElemType {name}\nNumber Of Gauss Points: 1\n'
-                    "Natural Coordinates: Internal\nEnd GaussPoints\n")
         for path in paths:
             step = read_vtk(path)
             t = step["time"]
@@ -97,16 +93,18 @@ def main(base, paths):
             for name, (where, v) in step["scalars"].items():
                 if where != "CELL_DATA" or name in ("ELEMENT_ID", "PART_ID", "EROSION_STATUS"):
                     continue
-                for kind, cells in keep.items():
-                    mesh = KINDS[kind][0]
-                    # anim_to_vtk rellena con ceros los campos de otra dimension
-                    prefix = name.split("_")[0]
-                    if prefix.endswith("DELEM") and prefix != f"{DIMS[kind]}DELEM":
-                        continue
-                    f.write(f'Result "{name}" "OpenCourant" {t:.9g} Scalar OnGaussPoints "gp_{mesh}"\nValues\n')
-                    for c in cells:
-                        f.write(f"{elem_ids[c]} {v[c]:.7g}\n")
-                    f.write("End Values\n")
+                # anim_to_vtk rellena con ceros los campos de otra dimension
+                prefix = name.split("_")[0]
+                cells = [c for kind, group in keep.items() for c in group
+                         if not prefix.endswith("DELEM") or prefix == f"{DIMS[kind]}DELEM"]
+                if not cells:
+                    continue
+                # GP_ELEMENT_1 (interno de GiD) vale para cualquier tipo de elemento: con un conjunto por
+                # tipo, GiD parte el campo y no deja ver triangulos y cuadrilateros a la vez
+                f.write(f'Result "{name}" "OpenCourant" {t:.9g} Scalar OnGaussPoints "GP_ELEMENT_1"\nValues\n')
+                for c in cells:
+                    f.write(f"{elem_ids[c]} {v[c]:.7g}\n")
+                f.write("End Values\n")
     print(f"{len(used)} nodos, {sum(map(len, keep.values()))} elementos, {len(paths)} pasos")
 
 
