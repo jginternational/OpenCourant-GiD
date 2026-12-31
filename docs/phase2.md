@@ -16,8 +16,13 @@ OpenCourant `latest-20261005`). All cases give 0 errors and 0 warnings.
 | Half-rigid bar pushed by a force: displacement | 1.479 mm | 1.479 (F t² / 2M) |
 | Two equal bars collide at 5 mm/ms: final velocities | 0.19 and 4.81 mm/ms | 0 and 5 |
 
-Not checked: the look and use of the windows; prisms and pyramids (the problemtype rejects them); Isolid 17 from GiD
-(only in `test_cards_solid.py`); friction against a known solution; contact between a shell and a solid.
+Not checked: the look and use of the windows (checked in phase 3); prisms and pyramids (the problemtype rejects them); Isolid 17 from GiD
+(only in `test_cards_solid.py`); friction against a known solution; contact between a shell and a solid
+(checked in phase 3).
+
+## Corrected in phase 3
+With gap 0, contact on a face of a solid ignored the thickness of the shells that touched it: they came half a thickness
+too close. See [phase3.md](phase3.md).
 
 ## Decisions
 - Shells and solids have separate sections (Shell parts, Solid parts), so each one only offers its own properties.

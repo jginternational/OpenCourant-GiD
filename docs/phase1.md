@@ -9,7 +9,7 @@ Run:
 - `tests/test_problemtype_data.py`: mesh generated in GiD (quadrilaterals and triangles), geometry in metres, two
   materials and two properties, other units, error messages, model saved and reopened, solver failure.
 - `tests/test_problemtype_windows.py`: menu, tree, drop-down lists and unloading with Tk, with GiD minimised.
-- `tests/test_problemtype_guide.py`: the tube drawn and meshed in GiD, as in [guide.md](guide.md).
+- `tests/test_problemtype_guide.py` (now `tests/test_examples.py`): the tube drawn and meshed in GiD, as in [guide.md](guide.md).
 
 On Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`):
 - The four `test_problemtype_*.py` tests, `test_gid_post.py` and `test_gid_mixed.py` with GiD 18.2.0-IR for Linux. The tube
@@ -23,6 +23,7 @@ On Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`):
 Not checked: the look and use of the windows (tree, folder selection, messages, calculation output).
 
 GiD for Linux joins all the extra `.bat` arguments into one, so there the data travels in `OPENCOURANT_*` environment variables.
+Since phase 3 the OpenCourant folder travels that way on both systems.
 
 Usage: [guide.md](guide.md). If no OpenCourant folder is selected, the `OC` environment variable is used.
 

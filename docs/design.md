@@ -23,7 +23,8 @@
 | Output | animation fields, time histories | `/ANIM/*`, `/TH/*` | 1 |
 
 ## Files
-See [phase1.md](phase1.md) and [phase2.md](phase2.md). A `.transform` file will be added from the first published version on.
+See [phase1.md](phase1.md), [phase2.md](phase2.md) and [phase3.md](phase3.md). A `.transform` file will only be needed when a field of the
+tree changes its name: until then GiD updates the saved models by itself.
 
 ## Execution and postprocessing
 Launcher: Starter, Engine, `anim_to_vtk` for each step, `vtk2gid.py`. Result: `<model>.post.msh/.res`.
