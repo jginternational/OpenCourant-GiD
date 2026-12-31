@@ -27,9 +27,11 @@ def run_tcl(script, timeout=60, images=True, windows=False):
         Path(d, "gid.ini").write_text("OpenGL(Configured) 1\nTheme_configured 1\n")
         program = ([offscreen, "-offscreen", "1200x900", "-noredirect"] if images
                    else [normal, "-n2" if windows else "-n"])
+        # own console on Windows: when tests run at the same time, one GiD can send Ctrl-C to the solver of another
+        console = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
         try:
             subprocess.run(program + ["-c2", Path(d, "gid.ini"), "-t", f"source -encoding utf-8 {{{tcl.as_posix()}}}"],
-                           cwd=gid, env=env, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                           cwd=gid, env=env, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **console)
         except subprocess.TimeoutExpired:
             sys.exit(f"ERROR GiD did not finish in {timeout} s. Log:\n" + (log.read_text(encoding="utf-8") if log.exists() else "(empty)"))
         lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else ["ERROR GiD did not write the log"]

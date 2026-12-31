@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<container n="materials" pn="Materials" help="Johnson-Cook materials: stress = a + b * (plastic strain)^n">
-  <blockdata n="material" name="Steel" sequence="1" editable_name="unique" help="Johnson-Cook without strain rate or temperature effects (/MAT/PLAS_JOHNS)">
+<container n="materials" pn="Materials" help="Johnson-Cook: stress = a + b * (plastic strain)^n. Elastic: no yield">
+  <blockdata n="material" name="Steel" sequence="1" editable_name="unique" help="/MAT/PLAS_JOHNS (without strain rate or temperature effects) or /MAT/ELAST">
+    <value n="law" pn="Behaviour" v="plastic" editable="0" values="plastic,elastic" dict="plastic,Johnson-Cook,elastic,Elastic">
+      <dependencies value="elastic" node="../value[@n='a']" att1="state" v1="hidden"/>
+      <dependencies value="elastic" node="../value[@n='b']" att1="state" v1="hidden"/>
+      <dependencies value="elastic" node="../value[@n='n']" att1="state" v1="hidden"/>
+      <dependencies value="plastic" node="../value[@n='a']" att1="state" v1="normal"/>
+      <dependencies value="plastic" node="../value[@n='b']" att1="state" v1="normal"/>
+      <dependencies value="plastic" node="../value[@n='n']" att1="state" v1="normal"/>
+    </value>
     <value n="density" pn="Density" v="7800" unit_magnitude="M/L^3" units="kg/m^3" string_is="double_positive_non_zero"/>
     <value n="E" pn="Young's modulus" v="210" unit_magnitude="P" units="GPa" string_is="double_positive_non_zero"/>
     <value n="nu" pn="Poisson's ratio" v="0.3" string_is="double"/>

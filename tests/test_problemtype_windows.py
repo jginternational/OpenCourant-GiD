@@ -51,6 +51,6 @@ for r in rows:
 info = {r[0]: r[1:] for r in rows}
 ok = (info["tk"] == ["0"] and info["menu"] == ["1"] and info["menu repeated"] == ["1"] and info["tree"] == ["1"]
       and info["list property"] == ["Shell"] and info["list material"] == ["Steel,Aluminium"]
-      and "Parts" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
+      and "Shell parts/Solid parts" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
 print("ok" if ok else "BAD")
 sys.exit(0 if ok else 1)

@@ -49,11 +49,15 @@ proc OpenCourant::RemoveMenu { } {
     catch { GiDMenu::RemoveOption "Calculate" [list $menu_option] PRE _ }
 }
 
-# names of the blockdata of one type (material, shell), for the drop-down lists of Parts
+# names of the blockdata of one type (material, shell, solid, curve), for the drop-down lists
 proc OpenCourant::Names { node type } {
     set names [list]
     foreach b [[$node ownerDocument] selectNodes [format_xpath {//blockdata[@n=%s]} $type]] {
         lappend names [$b @name]
     }
     return [join $names ,]
+}
+
+proc OpenCourant::ContactGroups { } {
+    return [join [concat [list (itself)] [GiD_Groups list]] ,]
 }
