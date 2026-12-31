@@ -11,8 +11,9 @@ Alcance y fases: `docs/diseno.md`. Formato de entrada comprobado: `docs/formato_
 - `referencia/genera_tubo.py` escribe un caso que corre con 0 errores y 0 avisos (Linux y Windows).
 - `tools/run_case.sh` (Linux) y `tools/run_case.py` (probado solo en Windows) encadenan Starter, Engine,
   anim_to_vtk y `tools/vtk2gid.py`.
-- `tests/test_tubo.py` es la regresión. Ejecútalo antes y después de cambiar algo. En Windows con
-  `latest-20261011` la cadena termina bien pero los tres valores se salen del 2 %: ver `docs/fase0_windows.md`.
+- `tests/test_tubo.py` es la regresión. Ejecútalo antes y después de cambiar algo. En Windows la
+  cadena termina bien pero los tres valores se salen del 2 % (igual con `latest-20261005` y `latest-20261011`: es
+  la plataforma, no la versión). Ver `docs/fase0_windows.md`.
 - `tests/test_gid_post.py` y `tests/test_gid_mixto.py` abren los `.post.*` en GiD sin ventana (18.2.0-IR).
 - No hay todavía ningún código Tcl/XML del problemtype. No lo des por bueno hasta verlo funcionar en GiD.
 

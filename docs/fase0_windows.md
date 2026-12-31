@@ -10,7 +10,7 @@ Windows 11 (10.0.22631), Python 3.11, GiD 18.2.0-IR, OpenCourant `latest-2026101
 ## Resultado del tubo
 0 errores, 0 avisos, `NORMAL TERMINATION`, 11 pasos. Los valores no entran en el 2 %:
 
-| Magnitud (t = 10 ms) | Linux 20261005 | Windows 20261011 | Diferencia |
+| Magnitud (t = 10 ms) | Linux 20261005 | Windows (20261005 y 20261011) | Diferencia |
 |---|---|---|---|
 | max abs(dz) (mm) | 70,33 | 72,44 | 3,0 % |
 | max def. plástica | 0,873 | 0,8941 | 2,4 % |
@@ -25,8 +25,16 @@ nodos lo cambia mucho: el tubo perfecto pandea según el redondeo. Dispersión (
 | Con imperfección de 1 mm (original + 3 ruidos) | 0,03 % | 0,05 % | 0,89 % | 0,50 % |
 
 La imperfección es media onda en z (0 a 80 mm desde el suelo), con caras alternas hacia dentro y hacia fuera.
-El máximo de dispersión en los pasos medidos es 1,86 %. No se ha separado cuánto de la diferencia
-Linux-Windows viene de la versión y cuánto de la plataforma: haría falta correr `latest-20261005` en Windows.
+El máximo de dispersión en los pasos medidos es 1,86 %.
+
+### ¿Versión o plataforma?
+Se repitió en Windows con `latest-20261005`, el mismo tag que dio las referencias en Linux. Los resultados son
+idénticos a los de `latest-20261011`: diferencia 0 en desplazamiento nodal y deformación plástica por elemento, en los
+11 pasos, tanto en el tubo perfecto como en el imperfecto. Los dos tubos con ruido dan también los mismos valores finales.
+
+Por tanto la versión no influye en este caso: la diferencia con las referencias viene de la plataforma. Los binarios de
+Windows están compilados con Intel (lo dice la cabecera del `.out`) y los de Linux llevan el sufijo `_gf`. No se ha separado
+el compilador del sistema operativo ni del equipo, ni se ha corrido el tubo imperfecto en Linux.
 
 ## Lectura en GiD (sin ventana, `gid_offscreen`)
 - 1240 nodos, 1200 cuadriláteros, ningún id repetido, 11 pasos.
