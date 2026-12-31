@@ -5,7 +5,7 @@ Usage: GID=<GiD> python tests/test_release.py
 
 The folder has spaces and accents, as many user folders do. Only the files that git tracks go into the zip.
 """
-import os, re, subprocess, sys, tempfile, zipfile
+import os, posixpath, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 from gid_offscreen import run_tcl
@@ -35,6 +35,14 @@ puts $log "case|[OpenCourant::Write {{{Path(d).as_posix()}/bar.dat}}]"
 puts $log "help|[file exists [file join $::OpenCourant::dir help guide.html]]"
 """, images=False)
     checks["GiD loads it, builds an example and writes it"] = rows == [["case", "bar"], ["help", "1"]] and Path(d, "bar_0000.rad").exists()
+with zipfile.ZipFile(re.search(r"^(.*examples.*\.zip):", r.stdout, re.M)[1]) as z:
+    names = z.namelist()
+    text = "".join(z.read(n).decode() for n in names if n.endswith(".md"))
+    inside = set(names) | {n.rsplit("/", 1)[0] for n in names}
+    checks["the examples have seven models, and a manual whose links work"] = (
+        len([n for n in names if n.endswith(".geo")]) == 7 and "](https://github.com/" in text
+        and all(posixpath.normpath(posixpath.join(posixpath.dirname(n), t.split("#")[0])) in inside for n in names if n.endswith(".md")
+                for t in re.findall(r"\]\((?!https?:|#)([^)]+)\)", z.read(n).decode())))
 for name, ok in checks.items():
     print("ok " if ok else "BAD", name)
 sys.exit(0 if all(checks.values()) else 1)

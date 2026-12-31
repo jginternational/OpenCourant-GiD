@@ -4,11 +4,12 @@
 Usage: OC=<OpenCourant> python3 tests/test_launcher.py
 Paths and model with spaces and accents. Compares with the references of test_tube.py and with tools/run_case.sh.
 """
-import os, shutil, subprocess, sys, tempfile
+import contextlib, io, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "opencourant.gid/tools"))
+import run_case
 from references import TUBE_REF, tube_values
 from vtk2gid import read_vtk
 
@@ -46,6 +47,9 @@ with tempfile.TemporaryDirectory() as d:
     err = (model / f"{name}.err").read_text(errors="replace")
     check("finishes without errors", code == 0 and not err.strip(), f"code {code}: {err}")
     check("writes the results with the model name", all((model / f"{name}.post.{e}").exists() for e in ("msh", "res")))
+    curves = (model / f"{name}.grf").read_text(encoding="utf-8")
+    check("writes the curves over time", all(f"# GraphSet: {s}\n" in curves for s in ("Energies", "Energy error")))
+    check("no warnings", not (model / f"{name}.warn").exists())
     vtks = sorted(model.glob("TUBEA[0-9][0-9][0-9].vtk"))
     check("11 steps", len(vtks) == 11, len(vtks))
     got = tube_values(read_vtk(vtks[-1]))
@@ -56,6 +60,26 @@ with tempfile.TemporaryDirectory() as d:
         res = (model / f"{name}.post.res").read_bytes()
         subprocess.run([root / "tools/run_case.sh", "TUBE"], cwd=model, env={**env, "OC": oc}, check=True, stdout=subprocess.DEVNULL)
         check("run_case.py and run_case.sh give the same .post.res", res == (model / "TUBE.post.res").read_bytes())
+
+    # warnings: 1 ms of the tube, called from Python to change the limit and to make the curves fail
+    control = model / "TUBE_0001.rad"
+    lines = control.read_text().split("\n")
+    k = next(k for k, l in enumerate(lines) if l.startswith("/RUN/")) + 1
+    lines[k] = "1.0"
+    control.write_text("\n".join(lines))
+
+    def warning():
+        os.chdir(model)
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_case.run_case("TUBE", name, oc, 4)
+        os.chdir(root)
+        return (model / f"{name}.warn").read_text(encoding="utf-8")
+    run_case.ENERGY_LIMIT = 0
+    check("warns if the energy balance does not close", "energy balance is off" in warning())
+    run_case.th2grf.main = lambda *a: 1 / 0
+    text = warning()
+    check("without curves there are still results", "curves over time could not be read" in text and (model / f"{name}.post.res").exists()
+          and not (model / f"{name}.grf").exists(), text)
 
     code = launch(str(Path(d, "missing")))
     err = (model / f"{name}.err").read_text(errors="replace")

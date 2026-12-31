@@ -84,9 +84,10 @@ ok = (info["tk"] == ["0"] and info["menu"] == ["1"] and info["menu repeated"] ==
       and info["list secondary of contact"] == ["(itself),floor"]
       and info["yield stress when elastic"] == ["hidden"] and info["yield stress when plastic"] == ["normal"]
       and info["options"] == ["Examples/OpenCourant folder.../User guide",
-                              "Tube against a wall/Steel bar in tension/Ball against a plate"]
+                              "Tube against a wall/Steel bar in tension/Ball against a plate/Frame of beams/Block hanging from springs/"
+                              "Plate under a pressure pulse/Ball through a plate"]
       and info["asks for the folder"] == ["0/-cancel-/1"]
       and info["example"][0] == "256" and info["example"][2] == "1"
-      and "Shell parts/Solid parts" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
+      and "Shell parts/Solid parts/Beam parts/Springs" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
 print("ok" if ok else "BAD")
 sys.exit(0 if ok else 1)
