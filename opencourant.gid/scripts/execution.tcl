@@ -21,16 +21,21 @@ proc OpenCourant::Folder { } {
 }
 
 proc OpenCourant::ValidFolder { folder } {
-    if { $folder eq "" } {
+    if { $folder eq "" || ![file isdirectory [file join $folder hm_cfg_files]] } {
         return 0
     }
-    set starter [expr {$::tcl_platform(platform) eq "windows" ? "starter_win64.exe" : "starter_linux64_gf"}]
-    return [expr {[file exists [file join $folder exec $starter]] && [file isdirectory [file join $folder hm_cfg_files]]}]
+    set suffix [expr {$::tcl_platform(platform) eq "windows" ? "win64.exe" : "linux64_gf"}]
+    foreach program { starter engine anim_to_vtk } {
+        if { ![file exists [file join $folder exec ${program}_$suffix]] } {
+            return 0
+        }
+    }
+    return 1
 }
 
 proc OpenCourant::SaveFolder { folder } {
     if { ![OpenCourant::ValidFolder $folder] } {
-        OpenCourant::Fail "'$folder' is not an OpenCourant folder: it must contain 'exec' and 'hm_cfg_files'."
+        OpenCourant::Fail "'$folder' is not an OpenCourant folder: it must contain\n'hm_cfg_files' and 'exec', with the programs for this system."
     }
     set f [open [OpenCourant::PreferencesFile] w]
     fconfigure $f -encoding utf-8
@@ -50,23 +55,29 @@ proc OpenCourant::Python { } {
     return [expr {$python eq "" ? "python3" : $python}]
 }
 
-# data for the .bat: python, OpenCourant folder, threads and case name.
-# Windows: extra arguments, after GiD's four. Linux: environment, because GiD joins the extra arguments into a single one
+# data for the .bat: python, threads and case name. The folder goes in the environment: see BeforeRun.
+# Windows: extra arguments, after GiD's four. Linux: environment, because GiD joins the extra arguments into a single one.
+# GiD also calls this when the Calculate menu opens, to know the output file: do not ask anything here
 proc OpenCourant::BatArguments { directory basename } {
-    set data [list [OpenCourant::Python] [OpenCourant::Folder] \
-        [OpenCourant::Value [OpenCourant::Container analysis] threads] [OpenCourant::CaseName $basename]]
+    set data [list [OpenCourant::Python] [OpenCourant::Value [OpenCourant::Container analysis] threads] \
+        [OpenCourant::CaseName $basename]]
     if { $::tcl_platform(platform) eq "windows" } {
         return [list opencourant.win.bat {*}$data]
     }
-    foreach name {PYTHON FOLDER THREADS CASE} value $data {
+    foreach name {PYTHON THREADS CASE} value $data {
         set ::env(OPENCOURANT_$name) $value
     }
     return [list opencourant.unix.bat]
 }
 
 proc OpenCourant::BeforeRun { batfilename basename dir problemtypedir gidexe args } {
-    if { ![OpenCourant::ValidFolder [OpenCourant::Folder]] } {
-        return [list -cancel- "OpenCourant was not found. Select its folder in Calculate > OpenCourant folder."]
+    # first run: ask for the folder and go on
+    if { ![OpenCourant::ValidFolder [OpenCourant::Folder]] && ![GidUtils::IsTkDisabled] } {
+        OpenCourant::ChooseFolder
     }
+    if { ![OpenCourant::ValidFolder [OpenCourant::Folder]] } {
+        return [list -cancel- "OpenCourant was not found.\nSelect its folder in OpenCourant > OpenCourant folder."]
+    }
+    set ::env(OPENCOURANT_FOLDER) [OpenCourant::Folder]
     return ""
 }

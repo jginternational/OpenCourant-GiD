@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<opencourant_data version="0.2">
+<opencourant_data version="0.3">
   <units>
     <!-- initial geometry unit: without this GiD uses m -->
     <unit_mesh n="mm"/>
@@ -67,7 +67,7 @@
     <condition n="contact" pn="Contact surface" ov="surface" ovm="face_element,element" help="The group is the main surface, on shells or on faces of solids (/INTER/TYPE7)">
       <value n="secondary" pn="Nodes that touch it" v="(itself)" editable="0" values="[OpenCourant::ContactGroups]" help="(itself) is self-contact"/>
       <value n="friction" pn="Friction" v="0.0" string_is="double_positive"/>
-      <value n="gap" pn="Gap" v="0.0" unit_magnitude="L" units="mm" string_is="double_positive" help="Distance at which contact starts. 0: OpenCourant computes it"/>
+      <value n="gap" pn="Gap" v="0.0" unit_magnitude="L" units="mm" string_is="double_positive" help="Distance at which contact starts. 0: OpenCourant computes it, with the thickness of the shells"/>
     </condition>
   </container>
 

@@ -9,24 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PT = (ROOT / "opencourant.gid").as_posix()
 
-# Tcl helpers shared by the problemtype tests
+# loads the problemtype and gives the tests its tools to fill in the tree
 HELPERS = f"""
 GiD_Process Mescape Data Defaults ProblemType {{{PT}}} escape
-proc Put {{ xpath args }} {{
-  set nodes [[$::gid_groups_conds::doc documentElement] selectNodes $xpath]
-  if {{ [llength $nodes] != 1 }} {{ error "xpath $xpath: [llength $nodes] nodes" }}
-  foreach {{ n v u }} $args {{
-    set x [$nodes selectNodes "./value\\[@n='$n'\\]"]
-    if {{ $x eq "" }} {{ error "$n does not exist in $xpath" }}
-    $x setAttribute v $v
-    if {{ $u ne "" }} {{ $x setAttribute units $u }}
-  }}
-}}
-proc Assign {{ condition group ov args }} {{
-  set g [gid_groups_conds::AddConditionGroupOnXPath "//condition\\[@n='$condition'\\]" $group]
-  $g setAttribute ov $ov
-  Put "//condition\\[@n='$condition'\\]/group\\[@n='$group'\\]" {{*}}$args
-}}
+foreach tool {{Put Assign}} {{ interp alias {{}} $tool {{}} OpenCourant::Examples::$tool }}
 """
 
 

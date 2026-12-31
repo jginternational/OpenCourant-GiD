@@ -52,6 +52,24 @@ foreach v {elastic plastic} {
   puts $log "yield stress when $v|[get_domnode_attribute [$root selectNodes {//blockdata[@name='Steel']/value[@n='a']}] state]"
 }
 puts $log "texts|[join $texts /]"
+set k [lsearch $::MenuNames OpenCourant]
+puts $log "options|[join $::MenuEntries($k) /]|[join $::MenuEntries($k,0) /]"
+# without a folder, only the calculation asks for it: GiD also calls BatArguments when the Calculate menu opens
+foreach p {Folder ChooseFolder} { rename OpenCourant::$p ::saved_$p }
+set ::asked 0
+proc OpenCourant::Folder { } { return "" }
+proc OpenCourant::ChooseFolder { } { incr ::asked }
+OpenCourant::BatArguments C:/model.gid model
+set r [list $::asked]
+lappend r [lindex [OpenCourant::BeforeRun bat model C:/model.gid pt gid] 0] $::asked
+foreach p {Folder ChooseFolder} { rename OpenCourant::$p {}; rename ::saved_$p OpenCourant::$p }
+puts $log "asks for the folder|[join $r /]"
+# an example from the menu, over a model without changes
+GiD_Process Mescape Files New No escape
+GiD_Process Mescape Data Defaults ProblemType $::OpenCourant::dir escape
+eval [string map {{-np- } {}} [lindex $::MenuCommands($k,0) 1]]
+update; after 500; update
+puts $log "example|[GiD_Info Mesh NumElements]|[GiD_Info Project ProblemType]|[Options]"
 GiD_Process Mescape Data Defaults ProblemType Yes UNKNOWN escape
 update; after 500; update
 puts $log "unloaded|[GiD_Info Project ProblemType]|[Options]"
@@ -65,6 +83,10 @@ ok = (info["tk"] == ["0"] and info["menu"] == ["1"] and info["menu repeated"] ==
       and info["list property of solids"] == ["Solid"] and info["list curve of force"] == ["Constant"]
       and info["list secondary of contact"] == ["(itself),floor"]
       and info["yield stress when elastic"] == ["hidden"] and info["yield stress when plastic"] == ["normal"]
+      and info["options"] == ["Examples/OpenCourant folder.../User guide",
+                              "Tube against a wall/Steel bar in tension/Ball against a plate"]
+      and info["asks for the folder"] == ["0/-cancel-/1"]
+      and info["example"][0] == "256" and info["example"][2] == "1"
       and "Shell parts/Solid parts" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
 print("ok" if ok else "BAD")
 sys.exit(0 if ok else 1)

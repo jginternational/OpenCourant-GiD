@@ -2,12 +2,13 @@
 <Infoproblemtype version="1.0">
   <Program>
     <Name>opencourant</Name>
-    <Version>0.2</Version>
+    <Version>0.3</Version>
     <MinimumGiDVersion>18.2.0</MinimumGiDVersion>
     <CustomLibAutomatic>1</CustomLibAutomatic>
     <CustomLibNativeGroups>1</CustomLibNativeGroups>
     <ShortDescription>Interface for OpenCourant (explicit FEM)</ShortDescription>
     <Description>Prepares shell and solid models for OpenCourant, runs the calculation and loads the results. OpenCourant is installed separately.</Description>
+    <NewsInVersion version="0.3" date="2026-12-31">OpenCourant menu with examples and user guide. The computed contact gap includes the thickness of the shells.</NewsInVersion>
     <NewsInVersion version="0.2" date="2026-12-31">Solids, elastic material, fixed supports, imposed velocity, forces, curves, contact and rigid bodies.</NewsInVersion>
     <NewsInVersion version="0.1" date="2026-12-31">First version: shells, Johnson-Cook, initial velocity, added mass and flat rigid wall.</NewsInVersion>
   </Program>

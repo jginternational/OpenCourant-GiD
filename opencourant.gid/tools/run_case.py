@@ -3,8 +3,8 @@
 
 Usage: run_case.py CASE [--output MODEL] [--oc FOLDER] [--threads N]
 Runs in the folder with CASE_0000.rad and CASE_0001.rad, and leaves MODEL.post.msh and MODEL.post.res.
-Without --oc it uses the OC variable; without --threads, OMP_NUM_THREADS or 4. Errors go to stderr (GiD
-shows them) and Starter warnings are left in MODEL.warn.
+Without --oc it uses OPENCOURANT_FOLDER (set by the problemtype) or OC; without --threads, OMP_NUM_THREADS or 4.
+Errors go to stderr (GiD shows them) and Starter warnings are left in MODEL.warn.
 """
 import argparse
 import gzip
@@ -46,7 +46,7 @@ def read_text(path):
 def run_case(case, output=None, oc=None, threads=None):
     cwd = Path.cwd()
     output = output or case
-    oc = Path(oc or os.environ.get("OC") or sys.exit("set OC to the OpenCourant folder")).resolve()
+    oc = Path(oc or os.environ.get("OPENCOURANT_FOLDER") or os.environ.get("OC") or sys.exit("set OC to the OpenCourant folder")).resolve()
     suffix, lib = PLATFORMS[sys.platform]
     env = solver_env(oc, lib, threads)
 
