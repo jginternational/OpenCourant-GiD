@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<container n="materials" pn="Materials" help="Johnson-Cook: stress = (a + b * (plastic strain)^n) * (1 + c * ln(strain rate / reference rate)). Elastic: no yield">
-  <blockdata n="material" name="Steel" sequence="1" editable_name="unique" help="/MAT/PLAS_JOHNS (without temperature effects), with /FAIL/JOHNSON if it can break, or /MAT/ELAST">
+<container n="materials" pn="Materials" icon="materials" help="Johnson-Cook: stress = (a + b * (plastic strain)^n) * (1 + c * ln(strain rate / reference rate)). Elastic: no yield">
+  <blockdata n="material" name="Steel" icon="material" sequence="1" editable_name="unique" help="/MAT/PLAS_JOHNS (without temperature effects), with /FAIL/JOHNSON if it can break, or /MAT/ELAST">
     <value n="law" pn="Behaviour" v="plastic" editable="0" values="plastic,elastic" dict="plastic,Johnson-Cook,elastic,Elastic">
       <dependencies value="elastic" node="../value[@n='a']" att1="state" v1="hidden"/>
       <dependencies value="elastic" node="../value[@n='b']" att1="state" v1="hidden"/>

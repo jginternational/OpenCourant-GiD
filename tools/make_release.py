@@ -5,12 +5,12 @@ with their manual, in output/opencourant-examples-VERSION.zip.
 Usage: python tools/make_release.py
 
 It only packs the files that git tracks, and the licence, so nothing local gets in.
-It stops if the versions or the help do not match.
+It stops if the versions, the help or the icons do not match.
 """
 import re, subprocess, sys, zipfile
 from pathlib import Path
 
-import build_help
+import build_help, build_icons
 
 ROOT = Path(__file__).resolve().parents[1]
 PT = ROOT / "opencourant.gid"
@@ -40,8 +40,9 @@ def main():
     tree = re.search(r'<opencourant_data version="(.+?)"', (PT / "opencourant.spd").read_text(encoding="utf-8"))[1]
     if version != tree:
         sys.exit(f"opencourant.xml has version {version} and opencourant.spd {tree}")
-    if subprocess.run([sys.executable, build_help.__file__, "--check"]).returncode:
-        sys.exit(1)
+    for builder in (build_help, build_icons):
+        if subprocess.run([sys.executable, builder.__file__, "--check"]).returncode:
+            sys.exit(1)
     names = tracked("opencourant.gid")
     target = ROOT / "output" / f"opencourant-{version}.zip"
     target.parent.mkdir(exist_ok=True)

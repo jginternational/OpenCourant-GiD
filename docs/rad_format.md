@@ -42,7 +42,31 @@ Run in `tests/test_cards_solid.py`, which has complete examples.
 
 Engine: `/ANIM/VECT/CONT` (contact forces).
 
+## Phase 5 cards
+Run in `tests/test_cards_loads.py`, which has complete examples.
+
+| Card | Contents used |
+|---|---|
+| `/GRAV/id` | curve, direction, skew, sensor, nodes; 10 blanks; time scale, acceleration |
+| `/PLOAD/id` | surface, curve and 4 zeros; time scale, pressure. Positive: pushes **along** the normal of the segment, so the tree's value is written with the sign changed |
+| `/MAT/PLAS_JOHNS/id`, 4th line | c, reference rate, ICC=1, Fsmooth=1, F_cut=10 kHz, Chard. With c and without the filter, warning 1220 |
+| `/FAIL/JOHNSON/mat_id` | D1 = failure strain, D2..D5 = 0; reference rate, Ifail_sh=1, Ifail_so=1, two zeros, 10 blanks, Ixfem; one more line with a 0 (without it, warning) |
+| `/PROP/BEAM/id` | 10 blanks, Ismstr; damping (2 zeros); area, Iyy, Izz, Ixx; `   000 000`, Ishear |
+| `/BEAM/part_id` | id, n1, n2, 0, Vx, Vy, Vz. The vector is the local y axis: a load along it bends about z, so Izz = b h³ / 12 with h along the vector |
+| `/PROP/SPRING/id` | mass, 30 blanks, 3 zeros; stiffness, damping, 3 zeros; 5 zeros, 10 blanks, 2 zeros; 4 zeros. Its `/PART` has material 0 |
+| `/SPRING/part_id` | id, n1, n2 |
+| `/TH/NODE/id` | variables, 10 columns each; one line per node: id, skew, name |
+| `/TH/SPRING/id` | the same, with 10 blanks instead of the skew |
+| `/TH/RWALL/id`, `/TH/INTER/id` | variables (`FNX`... normal, `FTX`... tangential); 10 ids per line |
+
+**Forces in the time histories are impulses.** `REACX`, `FNX` and `FTX` hold the integral of the force since the start; `th2grf.py`
+divides their increments by the time. `FX` of the springs is a force. The solver adds force x time step, and the total drifts when
+the step changes suddenly: 1.9 % in the example of the ball that breaks the plate, 1.0 % with half the time step.
+
+`th_to_csv` writes `CASE` + `T01.csv`: 24 general columns (time, energies, momentum, mass...) and then one per variable, named with
+the title of its `/TH` card. The blocks come grouped by type, not in the order of the file, so the problemtype starts each title with a number.
+
 ## Results
 `anim_to_vtk` writes ASCII VTK with `NODE_ID`, `ELEMENT_ID`, `PART_ID` and `2DELEM_*` / `3DELEM_*` fields.
 Fields for the dimension that does not apply are zero. The rigid wall appears as extra nodes and cells with id <= 0.
-`vtk2gid.py` filters out both. With `/ANIM/GZIP` the animation files are compressed.
+`vtk2gid.py` filters out both. `EROSION_STATUS` is 0 for deleted elements, and also for the solids of rigid bodies from the start. With `/ANIM/GZIP` the animation files are compressed.

@@ -2,7 +2,7 @@
 # tests/test_examples.py runs them all; docs/guide.md explains them.
 
 namespace eval OpenCourant::Examples {
-    # menu name -> proc
+    # menu name -> proc. The icon of the menu is images/toolbar/example-<proc in lower case>.svg
     variable models {
         "Tube against a wall" Tube
         "Steel bar in tension" Bar
@@ -53,6 +53,8 @@ proc OpenCourant::Examples::Put { xpath args } {
         if { $u ne "" } {
             $value setAttribute units $u
         }
+        # shows or hides the fields that depend on this one
+        gid_groups_conds::check_node_dependencies $value
     }
 }
 

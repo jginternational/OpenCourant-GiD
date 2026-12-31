@@ -4,20 +4,27 @@
 <meta charset="utf-8">
 <title>OpenCourant in GiD: User guide</title>
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#222;background:#fff}
-h1,h2{line-height:1.2}h2{margin-top:2.2rem;border-bottom:1px solid #ccc}code{background:#eee;padding:.1em .3em;border-radius:3px}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
-th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
-@media(prefers-color-scheme:dark){body{color:#ddd;background:#1c1c1c}code,th{background:#333}a{color:#7bbcf0}}
+:root{--green:#10B981;--ink:#1E2A36;--text:#2b3743;--soft:#5d6b79;--line:#d9e0e6;--tint:#f2f6f8;--page:#fff;--link:#047857}
+@media(prefers-color-scheme:dark){:root{--ink:#f3f6f8;--text:#d5dce3;--soft:#9aa7b4;--line:#33414f;--tint:#1c2733;--page:#141c24;--link:#34d399}}
+body{font:16px/1.6 system-ui,"Segoe UI",sans-serif;max-width:52rem;margin:0 auto;padding:0 1.25rem 4rem;color:var(--text);background:var(--page)}
+header{display:flex;align-items:center;gap:.7rem;padding:1.1rem 0;border-bottom:3px solid var(--green);color:var(--ink);font-weight:600}
+header svg{width:2rem;height:2rem;flex:none}header span{color:var(--soft);font-weight:400}
+h1,h2,h3{color:var(--ink);line-height:1.2}h1{font-size:2rem;margin:2rem 0 1rem}
+h2{font-size:1.35rem;margin-top:2.6rem;padding-left:.7rem;border-left:4px solid var(--green)}
+a{color:var(--link)}code{font:.9em Consolas,ui-monospace,monospace;background:var(--tint);border:1px solid var(--line);padding:.05em .3em;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95em}th,td{border-bottom:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{color:var(--ink);background:var(--tint);border-bottom:2px solid var(--green)}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}li{margin:.2rem 0}
 </style>
 </head>
 <body>
 <!-- built by tools/build_help.py from docs/guide.md: do not edit -->
-<h1>User guide</h1>
-<p><img src="window.png" alt="The ball example in GiD, with the data tree on the left"></p>
-<h2>First steps</h2>
+<header><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#1E2A36"/><circle cx="12" cy="9.5" r="4.6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><path d="M4.5 16 H7 C9.5 16 9.5 19 12 19 C14.5 19 14.5 16 17 16 H19.5" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OpenCourant in GiD <span>User guide</span></header>
+<h1 id="user-guide">User guide</h1>
+<p><img src="window.png" alt="The ball example in GiD, with the OpenCourant toolbar and the data tree on the left"></p>
+<h2 id="first-steps">First steps</h2>
 <ol>
-<li>Choose the problem type in <strong>Data &gt; Problem type &gt; opencourant</strong>. The data tree opens and an <strong>OpenCourant</strong> menu appears.
+<li>Choose the problem type in <strong>Data &gt; Problem type &gt; opencourant</strong>. The data tree opens, and an <strong>OpenCourant</strong> menu and toolbar appear.
 </li>
 <li>Open <strong>OpenCourant &gt; Examples &gt; Tube against a wall</strong>. It draws, fills in and meshes a complete model.
 </li>
@@ -25,7 +32,7 @@ th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
 </li>
 <li>When it finishes, press <strong>Postprocess</strong>.
 </li></ol>
-<h2>Workflow with your own model</h2>
+<h2 id="workflow-with-your-own-model">Workflow with your own model</h2>
 <ol>
 <li>Draw or import the parts: mid-surfaces for shells, volumes for solids.
 </li>
@@ -39,25 +46,33 @@ th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
 </li>
 <li>When it finishes, choose <strong>Files &gt; Postprocess</strong>.
 </li></ol>
-<h2>Data tree</h2>
+<h2 id="toolbar">Toolbar</h2>
+<p>The OpenCourant bar follows the workflow from top to bottom: show or hide the data tree; go to Materials, Properties, Shell parts, Solid parts, Constraints and loads or Contacts; generate the mesh, calculate and read the output of the calculation; open this guide. Like any GiD toolbar, it can be moved or hidden in <strong>Utilities &gt; Tools &gt; Toolbars</strong>.</p>
+<h2 id="data-tree">Data tree</h2>
 <table>
 <tr><th>Section</th><th>What you enter</th><th>Notes</th></tr>
 <tr><td>Units</td><td>geometry unit</td><td>starts as mm. Check it before running</td></tr>
 <tr><td>Analysis</td><td>end time, threads</td><td></td></tr>
-<tr><td>Materials</td><td>behaviour, density, E, Poisson, a, b, n</td><td>Johnson-Cook: stress = a + b · (plastic strain)^n. To create another, right-click "Steel" and choose <strong>Copy</strong>. Elastic: only density, E and Poisson</td></tr>
-<tr><td>Properties</td><td>shell: thickness, integration points; solid: type of hexahedron</td><td>for another thickness, copy "Shell" in the same way</td></tr>
-<tr><td>Shell parts, Solid parts</td><td>group, property, material</td><td>every element must be in exactly one Part</td></tr>
+<tr><td>Materials</td><td>behaviour, density, E, Poisson, a, b, n, c, reference strain rate, failure strain</td><td>see below. To create another, right-click "Steel" and choose <strong>Copy</strong>. Elastic: only density, E and Poisson</td></tr>
+<tr><td>Properties</td><td>shell: thickness, integration points; solid: type of hexahedron; beam: section; spring: stiffness, damping, mass</td><td>for another thickness, copy "Shell" in the same way</td></tr>
+<tr><td>Shell parts, Solid parts, Beam parts</td><td>group, property, material; beams: direction of the height</td><td>every element must be in exactly one Part</td></tr>
+<tr><td>Springs</td><td>group of lines, property</td><td>mesh each line with one element</td></tr>
 <tr><td>Curves</td><td>pairs of time (ms) and factor</td><td><code>0 0; 2 1</code> rises from 0 to 1 in 2 ms and stays at 1</td></tr>
 <tr><td>Constraints and loads &gt; Fixed</td><td>displacements and rotations to fix</td><td>solids have no rotations</td></tr>
 <tr><td>Constraints and loads &gt; Imposed velocity</td><td>direction, value, curve</td><td>velocity = value x curve</td></tr>
 <tr><td>Constraints and loads &gt; Force</td><td>total or per node, direction, value, curve</td><td>the total is shared equally between the nodes</td></tr>
+<tr><td>Constraints and loads &gt; Pressure</td><td>value, curve</td><td>solids: pushes inwards. Shells: pushes against the side that the normal points to</td></tr>
+<tr><td>Constraints and loads &gt; Gravity</td><td>direction, acceleration, curve</td><td>starts as -9.81 m/s² in Z. Assign it to every part that weighs</td></tr>
 <tr><td>Contacts &gt; Contact surface</td><td>nodes that touch it, friction, gap</td><td>see below</td></tr>
 <tr><td>Rigid bodies &gt; Rigid body</td><td>group, added mass</td><td>see below</td></tr>
 <tr><td>Initial conditions &gt; Velocity</td><td>Vx, Vy, Vz of the group</td><td></td></tr>
 <tr><td>Masses &gt; Added mass</td><td>total mass of the group, or mass of each node</td><td>the total is shared equally between the nodes</td></tr>
 <tr><td>Rigid walls &gt; Rigid plane</td><td>point, normal, search distance</td><td>infinite, fixed, frictionless plane</td></tr>
 <tr><td>Output</td><td>intervals and fields</td><td>displacement is always saved</td></tr>
+<tr><td>Output &gt; Curves of a group</td><td>displacement, velocity, reaction force</td><td>see <a href="#curves-over-time">Curves over time</a></td></tr>
 </table>
+<p><strong>Johnson-Cook material.</strong> Stress = (a + b · p^n) · (1 + c · ln(strain rate / reference rate)), where p is the plastic strain. With c = 0 the strain rate has no effect. An element that reaches the failure strain is deleted; with 0 it never breaks. The failure strain depends on the size of the elements: fit it to a test (<a href="https://github.com/jginternational/OpenCourant-GiD/blob/main/docs/../examples/07-break/README.md">example</a>).</p>
+<p><strong>Beams.</strong> The direction of the height says how the section is turned: the height of a rectangle points that way. It cannot be parallel to the beam. In the section General, Iyy is about the direction of the height and Izz about the direction of the width.</p>
 <p>For a rigid wall, the group holds the nodes that may touch it, and the normal points towards the part. Nodes closer than the search distance are also included.</p>
 <p><strong>Contact.</strong> The group is a surface: shells, or faces of solids. In "Nodes that touch it", choose the group on the other side, or leave "(itself)" for the folds of one part. With gap 0, OpenCourant computes the distance at which contact starts:</p>
 <ul>
@@ -67,16 +82,33 @@ th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
 </li></ul>
 <p>So between a shell and a solid, the best choice is the face of the solid as the group, and the shell as the nodes that touch it.</p>
 <p><strong>Rigid bodies.</strong> All the nodes of the group move together. To fix, push or move the body, use <strong>the same group</strong> in Constraints and loads. A rigid body cannot touch a rigid wall, and the model needs at least one deformable part.</p>
-<h2>Examples</h2>
-<p>They are in <strong>OpenCourant &gt; Examples</strong>. Each one starts a new model.</p>
+<h2 id="curves-over-time">Curves over time</h2>
+<p>They open with the results. Choose <strong>Window &gt; View graphs</strong> (Ctrl-g) in the postprocessor, and the kind of curve in the list at the top left of that window.</p>
+<table>
+<tr><th>Curves</th><th>What they are</th></tr>
+<tr><td>Energies</td><td>internal, kinetic, of contact and total, and the work of the loads</td></tr>
+<tr><td>Energy error</td><td>total energy minus the energy put into the model, in % of the largest energy</td></tr>
+<tr><td>Wall forces</td><td>force on each rigid wall</td></tr>
+<tr><td>Contact forces</td><td>force on the nodes that touch each contact surface, or on the surface: they are equal and opposite</td></tr>
+<tr><td>Spring forces, Spring elongations</td><td>mean of the springs of each group. Positive: stretched</td></tr>
+<tr><td>Displacements, Velocities</td><td>mean of each group in "Curves of a group". For a rigid body, its centre</td></tr>
+<tr><td>Reaction forces</td><td>total force that the supports and the imposed velocities make on the group. It also counts the forces applied to its own nodes</td></tr>
+</table>
+<p>Look at the energies first. An error above 10 % means that the results are not reliable, and GiD tells you when the run ends.</p>
+<h2 id="examples">Examples</h2>
+<p>They are in <strong>OpenCourant &gt; Examples</strong>. Each one starts a new model. The same models are in the folder <a href="https://github.com/jginternational/OpenCourant-GiD/blob/main/docs/../examples/README.md">examples</a> of the repository, ready to open, with one chapter for each: that is the best place to learn.</p>
 <table>
 <tr><th>Example</th><th>Shows</th><th>Result</th></tr>
 <tr><td>Tube against a wall</td><td>shells, initial velocity, added mass, rigid wall</td><td>the tube folds; explained step by step below</td></tr>
 <tr><td>Steel bar in tension</td><td>solids, planes of symmetry, imposed velocity with a curve</td><td>at 1 ms, von Mises stress of 0.322 GPa and plastic strain of 0.0425, the same as the exact solution</td></tr>
 <tr><td>Ball against a plate</td><td>rigid body, contact between a solid and a shell, supports</td><td>the plate sinks 9.4 mm and the ball rebounds at 6.8 m/s</td></tr>
+<tr><td>Frame of beams</td><td>beams, force applied slowly</td><td>the corner moves 7.4 mm; exact solution without shear, 7.3 mm</td></tr>
+<tr><td>Block hanging from springs</td><td>springs, damping, gravity</td><td>the block falls 7.1 mm and bounces, the same as the exact solution</td></tr>
+<tr><td>Plate under a pressure pulse</td><td>pressure, strain rate</td><td>the centre stays 16 mm down</td></tr>
+<tr><td>Ball through a plate</td><td>failure</td><td>the ball breaks the plate and slows from 100 to 90 m/s</td></tr>
 </table>
 <p><img src="ball.png" alt="Ball against a plate: plastic strain at 1.05 ms"></p>
-<h2>Example step by step: tube against a wall</h2>
+<h2 id="example-step-by-step-tube-against-a-wall">Example step by step: tube against a wall</h2>
 <p>A square steel tube, 80 x 80 x 240 mm and 1.5 mm thick, with 100 kg on its upper end, hits a wall at 10 m/s.</p>
 <ol>
 <li><strong>Geometry.</strong> With <strong>Geometry &gt; Create &gt; Straight line</strong>, join the points <code>0,0,1</code>, <code>80,0,1</code>, <code>80,80,1</code> and <code>0,80,1</code>, and close the square at the first one. With <strong>Utilities &gt; Copy</strong>, copy the 4 lines with a translation of <code>0,0,240</code>, extruding surfaces. You get 4 surfaces.
@@ -100,28 +132,32 @@ th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
 </li></ol>
 <p>On Windows this gives a maximum shortening of 73.9 mm, a plastic strain of 0.95 and a von Mises stress of 0.54 GPa; on Linux, 73.3 mm, 0.95 and 0.54 GPa. <code>tests/test_examples.py</code> runs this same example without windows.</p>
 <p>Your values may differ: this tube is perfect, so the way it buckles depends on rounding. Just changing the order of the elements changes the result by up to 14%; with a 1 mm imperfection this no longer happens (<a href="https://github.com/jginternational/OpenCourant-GiD/blob/main/docs/phase0_windows.md">details</a>). There is no self-contact either, so the folds can pass through each other. To avoid it, add a contact on the group <code>tube</code>.</p>
-<h2>Calculation files</h2>
+<h2 id="calculation-files">Calculation files</h2>
 <p>They are in the model folder. The case name is the model name with <code>_</code> in place of spaces, accented letters and other symbols.</p>
 <table>
 <tr><th>File</th><th>Contents</th></tr>
 <tr><td><code>&lt;case&gt;_0000.rad</code>, <code>&lt;case&gt;_0001.rad</code></td><td>input for the Starter (model) and the Engine (control)</td></tr>
 <tr><td><code>&lt;case&gt;_0000.out</code>, <code>&lt;case&gt;_0001.out</code></td><td>Starter and Engine listings</td></tr>
-<tr><td><code>&lt;case&gt;T01</code></td><td>wall time histories, in the solver's format; GiD does not read them</td></tr>
+<tr><td><code>&lt;case&gt;T01</code>, <code>&lt;case&gt;T01.csv</code></td><td>time histories, in the solver's format and as a table</td></tr>
+<tr><td><code>&lt;model&gt;.grf</code></td><td>curves over time for GiD</td></tr>
 <tr><td><code>&lt;case&gt;A001</code>, <code>A001.vtk</code>...</td><td>one result step each; they can be deleted after the run</td></tr>
 <tr><td><code>&lt;model&gt;.post.msh</code>, <code>&lt;model&gt;.post.res</code></td><td>results for GiD</td></tr>
 <tr><td><code>&lt;model&gt;.log</code>, <code>.err</code>, <code>.warn</code></td><td>output, errors and warnings of the run</td></tr>
 </table>
-<h2>Common problems</h2>
+<h2 id="common-problems">Common problems</h2>
 <table>
 <tr><th>Message</th><th>What to do</th></tr>
 <tr><td>OpenCourant was not found</td><td>Select its folder in <strong>OpenCourant &gt; OpenCourant folder...</strong></td></tr>
 <tr><td>... is not an OpenCourant folder</td><td>Select the folder that contains <code>exec</code> and <code>hm_cfg_files</code>, from the version for your system</td></tr>
-<tr><td>N mesh elements are not in any Part</td><td>Add their surfaces or volumes to a group used in Shell parts or Solid parts</td></tr>
+<tr><td>N mesh elements are not in any Part</td><td>Add their lines, surfaces or volumes to a group used in Shell parts, Solid parts, Beam parts or Springs</td></tr>
 <tr><td>Element N is in two Parts</td><td>A surface or volume is in two groups used in Parts: remove it from one</td></tr>
 <tr><td>Part ... has no elements / Group ... has no nodes</td><td>Mesh again: the group changed after meshing</td></tr>
 <tr><td>Node N of ... belongs to rigid body ...</td><td>Use the group of the rigid body, or leave its nodes out of the group</td></tr>
 <tr><td>All the nodes are in rigid bodies</td><td>Leave at least one deformable part</td></tr>
 <tr><td>Curve ...</td><td>Write pairs separated by <code>;</code>, with times that start at 0 and increase</td></tr>
+<tr><td>Node N only joins springs</td><td>Mesh each line of springs with 1 division, or give that node a mass</td></tr>
+<tr><td>The direction of the height is zero or parallel to element N</td><td>Choose another direction in Beam parts</td></tr>
+<tr><td>The energy balance is off by N%</td><td>Do not trust the results. Usual causes: parts that overlap at the start, elements too distorted or too large</td></tr>
 <tr><td>The mesh is quadratic</td><td>Choose <strong>Mesh &gt; Quadratic type &gt; Normal</strong> and mesh again</td></tr>
 <tr><td>The Starter reported errors</td><td>See <code>&lt;case&gt;_0000.out</code>, where the solver gives the reason</td></tr>
 <tr><td>The Engine did not finish properly</td><td>See <code>&lt;case&gt;_0001.out</code></td></tr>

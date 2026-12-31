@@ -6,17 +6,18 @@ results in the GiD postprocessor.
 
 ![Square tube against a rigid wall: plastic strain at 10 ms](docs/img/tube.png)
 
-**Version 0.3, in development.**
+**Version 0.5, in development.** New here? Start with the [examples](examples/README.md): seven models ready to open and run, each with its chapter.
 
 ## What it includes
-- Shells with 3 and 4 nodes, tetrahedra and hexahedra, all linear, organised in Parts (group + property + material).
-- Johnson-Cook material, without strain rate or temperature effects, and elastic material.
-- Fixed supports, imposed velocities and forces that follow a curve in time.
+- Shells with 3 and 4 nodes, tetrahedra, hexahedra and beams, all linear, organised in Parts (group + property + material). Springs.
+- Johnson-Cook material, with strain rate and failure and without temperature effects, and elastic material.
+- Fixed supports, gravity, and imposed velocities, forces and pressures that follow a curve in time.
 - Contact between parts and self-contact, with friction. Rigid bodies.
 - Initial velocity, added mass (total or per node) and flat rigid walls.
 - Input in any GiD unit; the model is always written in kg, mm and ms.
-- Three examples and the user guide, in the OpenCourant menu.
+- Seven examples and the user guide, in the OpenCourant menu. A toolbar for the usual steps, and icons in the data tree.
 - Results: displacement, velocity, von Mises stress, plastic strain and contact forces.
+- Curves over time: energies, forces on walls, contacts, springs and supports, displacement and velocity of any group.
 
 ## Requirements
 - GiD 18.2 or later (tested with 18.2.0-IR).
@@ -46,11 +47,13 @@ The [user guide](docs/guide.md) explains the data tree and builds the tube in th
 | Using the GiD windows | yes | yes, except the folder dialog |
 
 ## Documentation
+- [Examples](examples/README.md): the user manual by use case.
 - [User guide](docs/guide.md): data tree, example, files and common problems.
 - [Development and tests](docs/development.md): how it works and how to run the tests.
 - [Design and phases](docs/design.md), [verified .rad format](docs/rad_format.md).
 - Reports: [phase 0, calculation chain](docs/phase0_windows.md); [phase 1, shell problemtype](docs/phase1.md);
-  [phase 2, solids, loads and contact](docs/phase2.md); [phase 3, examples, help and installation](docs/phase3.md).
+  [phase 2, solids, loads and contact](docs/phase2.md); [phase 3, examples, help and installation](docs/phase3.md);
+  [phase 4, look of the interface](docs/phase4.md); [phase 5, curves, more loads, beams and examples](docs/phase5.md).
 
 ## Licence
 [MIT](LICENSE): free to use, change and distribute, without any warranty. OpenCourant is a separate program, licensed under AGPL v3.
