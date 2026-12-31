@@ -501,10 +501,12 @@ proc OpenCourant::WriteStarter { case parts } {
         }
         Line "/INTER/TYPE7/$id"
         Line [Title [$g @n]]
-        Line [I $group $id 0 0 0][string repeat " " 10][I 0 0 0 0]
+        # Igap 1 adds the half thickness of the shells on both sides. The default is a constant gap that ignores it
+        set gap [Value $g gap]
+        Line [I $group $id 0 0 [expr {$gap == 0}]][string repeat " " 10][I 0 0 0 0]
         Line [F 0 0 0][string repeat " " 20][I 0 0]
         Line [F 0 0 0 0][I 0 0]
-        Line [F 0 [Value $g friction] [Value $g gap] 0 0]
+        Line [F 0 [Value $g friction] $gap 0 0]
         Line "[string repeat " " 7]000[string repeat " " 20][I 0][F 0 0 0]"
         Line [I 0 0][F 0][I 0 0 0][F 0][I 0]
     }

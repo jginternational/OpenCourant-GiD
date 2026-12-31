@@ -38,7 +38,7 @@ Run in `tests/test_cards_solid.py`, which has complete examples.
 | `/CLOAD/id` | curve, direction, skew, sensor, group, 0, time scale, force on each node |
 | `/RBODY/id` | main node, 3 zeros, added mass, group, 3 zeros; two lines of inertia; 3 integer zeros |
 | `/SURF/SEG/id` | segment, n1..n4 (triangle: n4 = n3). On solids, normal outwards |
-| `/INTER/TYPE7/id` | nodes, surface, options at 0 (solver defaults); friction and minimum gap on the 4th line |
+| `/INTER/TYPE7/id` | nodes, surface, `Igap`, other options at 0 (solver defaults); friction and minimum gap on the 4th line. `Igap` = 1 when the gap is 0: it adds the half thickness of the shells. The default (1000) is a constant gap: the thickness if the surface is a shell, 10% of the smallest side if it is a solid |
 
 Engine: `/ANIM/VECT/CONT` (contact forces).
 
