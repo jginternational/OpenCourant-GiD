@@ -20,7 +20,7 @@ def run_tcl(script, timeout=60, imagenes=True):
         program = ([gid / "gid_Mesa/gid_offscreen.exe", "-offscreen", "1200x900", "-noredirect"] if imagenes
                    else [gid / "gid.exe", "-n"])
         try:
-            subprocess.run(program + ["-c2", Path(d, "gid.ini"), "-t", f"source {{{tcl.as_posix()}}}"],
+            subprocess.run(program + ["-c2", Path(d, "gid.ini"), "-t", f"source -encoding utf-8 {{{tcl.as_posix()}}}"],
                            cwd=gid, env=env, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             sys.exit(f"ERROR GiD no ha terminado en {timeout} s. Registro:\n" + (log.read_text(encoding="utf-8") if log.exists() else "(vacio)"))
