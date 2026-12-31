@@ -36,6 +36,30 @@ Por tanto la versión no influye en este caso: la diferencia con las referencias
 Windows están compilados con Intel (lo dice la cabecera del `.out`) y los de Linux llevan el sufijo `_gf`. No se ha separado
 el compilador del sistema operativo ni del equipo, ni se ha corrido el tubo imperfecto en Linux.
 
+### Sensibilidad a la numeración
+Misma geometría en Windows, otra numeración; diferencia máxima frente al original en t = 10 ms:
+
+| Cambio | Tubo perfecto (max dz / def. plást. máx. / von Mises máx.) | Tubo con imperfección |
+|---|---|---|
+| Renumerar nodos | 0 / 0 / 0 % | 0 / 0 / 0 % |
+| Reordenar elementos | 3,9 / 5,6 / 14,0 % | 0 / 0 / 0 % |
+| Girar el nodo inicial de cada cuadrilátero | 2,0 / 6,7 / 7,6 % | 0 / 0 / 0 % |
+
+Los ceros son a la precisión con que se comparó (3 decimales en mm, 4 en el resto). Consecuencia: el tubo perfecto
+solo puede cumplir el 2 % si se conservan el orden y la conectividad de `genera_tubo.py`. GiD los conserva, y también las
+coordenadas, al importar la malla con `Files MeshRead` (comprobado en 18.2.0-IR con 1240 nodos y 1200 elementos).
+
+### Referencias (decisión del 31-12-2026)
+Se mantiene el tubo perfecto con referencias por plataforma en `tests/test_tubo.py`.
+
+### Linux
+En WSL2 (Ubuntu 24.04, Python 3.12) `vtk2gid.py` da la misma salida que en Windows a partir de los mismos VTK. No se han
+ejecutado allí el solver, `run_case.py` ni `test_tubo.py` desde los cambios de esta fase.
+
+### Python
+GiD 18.2.0-IR trae Python (`scripts/tohil/windows/x64/python`; proc `GiD_Python_GetPythonExe`). `run_case.py` corre con él
+y da el mismo `.post.res`.
+
 ## Lectura en GiD (sin ventana, `gid_offscreen`)
 - 1240 nodos, 1200 cuadriláteros, ningún id repetido, 11 pasos.
 - von Mises, deformación plástica y desplazamiento: mínimo y máximo iguales a los del VTK en los 11 pasos.
