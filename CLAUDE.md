@@ -9,12 +9,14 @@ Alcance y fases: `docs/diseno.md`. Formato de entrada comprobado: `docs/formato_
 
 ## Estado (31-12-2026)
 - `referencia/genera_tubo.py` escribe un caso que corre con 0 errores y 0 avisos (Linux y Windows).
-- `tools/run_case.sh` (Linux) y `tools/run_case.py` (probado solo en Windows) encadenan Starter, Engine,
-  anim_to_vtk y `tools/vtk2gid.py`.
+- `opencourant.gid/` es el problemtype mínimo de láminas (fase 1): ver `docs/fase1.md`, con lo comprobado y lo que no.
+- `opencourant.gid/tools/run_case.py` encadena Starter, Engine, anim_to_vtk y `vtk2gid.py`; probado solo en Windows.
+  `tools/run_case.sh` hace lo mismo en Linux y es el que usa `tests/test_tubo.py` allí.
 - `tests/test_tubo.py` es la regresión, con referencias por plataforma. Ejecútalo antes y después de cambiar algo.
   El tubo perfecto es muy sensible al orden de los elementos y a su conectividad: ver `docs/fase0_windows.md`.
 - `tests/test_gid_post.py` y `tests/test_gid_mixto.py` abren los `.post.*` en GiD sin ventana (18.2.0-IR).
-- No hay todavía ningún código Tcl/XML del problemtype. No lo des por bueno hasta verlo funcionar en GiD.
+- `tests/test_problemtype_{tubo,datos,ventanas}.py` prueban el problemtype en GiD. `tubo` es el criterio de salida
+  de la fase 1. Para calcular desde un script hace falta `gid.exe -n`: `gid_offscreen` se bloquea al lanzar el `.bat`.
 
 ## Entorno
 - OpenCourant: descargar de https://github.com/OpenCourant/OpenCourant/releases

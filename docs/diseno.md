@@ -4,7 +4,7 @@
 - Entrada nativa `.rad`, no `.k`: es la que se ha ejecutado.
 - El usuario indica la carpeta de su instalación de OpenCourant; no se empaquetan binarios.
 - El árbol organiza por Part (grupo + propiedad + material), igual que el solver.
-- Conversor de resultados en Python para el prototipo.
+- Conversor de resultados en Python, con el intérprete que trae GiD: el usuario no instala nada más que OpenCourant.
 
 ## Árbol (.spd)
 | Bloque | Contenido | Tarjetas | Fase |
@@ -23,11 +23,7 @@
 | Salidas | campos de animación, historias | `/ANIM/*`, `/TH/*` | 1 |
 
 ## Ficheros
-`opencourant.gid/`: `.xml`, `_default.spd`, `.tcl`, `tcl/writing.tcl`, `.win.bat`, `.unix.bat`,
-`tools/vtk2gid.py`, `.transform` desde la primera versión publicada.
-
-Escritura con `customlib::InitWriteFile`, `WriteString`, `WriteCoordinates`, `InitMaterials`,
-`WriteConnectivities`, `WriteNodes`, `EndWriteFile`. Hay que escribir dos ficheros (`_0000` y `_0001`).
+Ver `fase1.md`. `.transform`, desde la primera versión publicada.
 
 ## Ejecución y postproceso
 Lanzador: Starter, Engine, `anim_to_vtk` por cada paso, `vtk2gid.py`. Resultado: `<modelo>.post.msh/.res`.
@@ -38,6 +34,5 @@ Lanzador: Starter, Engine, `anim_to_vtk` por cada paso, `vtk2gid.py`. Resultado:
 3. Windows, instalación, ejemplos propios, ayuda.
 
 ## Abierto
-- ¿Windows es la plataforma principal? Falta probar los binarios y escribir el `.win.bat`.
-- Python en la máquina del usuario: exigirlo, o reescribir el conversor en Tcl o C++ (GiDpost).
+- Linux: falta probar el problemtype y `run_case.py` (el `.unix.bat` está escrito, no ejecutado).
 - ¿Reutilizar las definiciones de `hm_cfg_files` para generar el árbol? Son parte de un repo AGPL.

@@ -33,8 +33,13 @@ foreach w [Ventanas .gid] {
     foreach i [$w item children root] { foreach j [concat $i [$w item descendants $i]] { catch { lappend textos [$w item text $j 0] } } }
   }
 }
+gid_groups_conds::copyNode {//blockdata[@n='material' and @name='Acero']} {//container[@n='materiales']}
+[lindex [[$::gid_groups_conds::doc documentElement] selectNodes {//blockdata[@n='material']}] end] setAttribute name Aluminio
+foreach n {propiedad material} {
+  puts $log "lista $n|[get_domnode_attribute [[$::gid_groups_conds::doc documentElement] selectNodes "//condition\[@n='parts'\]/value\[@n='$n'\]"] values]"
+}
 puts $log "textos|[join $textos /]"
-GiD_Process Mescape Data Defaults ProblemType UNKNOWN escape
+GiD_Process Mescape Data Defaults ProblemType Yes UNKNOWN escape
 update; after 500; update
 puts $log "descargado|[GiD_Info Project ProblemType]|[Opciones]"
 puts $log "fallos|$::fallos"
@@ -43,6 +48,7 @@ for r in rows:
     print(r)
 info = {r[0]: r[1:] for r in rows}
 ok = (info["tk"] == ["0"] and info["menu"] == ["1"] and info["menu repetido"] == ["1"] and info["arbol"] == ["1"]
+      and info["lista propiedad"] == ["Lamina"] and info["lista material"] == ["Acero,Aluminio"]
       and "Parts" in info["textos"][0] and info["descargado"][1] == "0" and info["fallos"] == [""])
 print("ok" if ok else "MAL")
 sys.exit(0 if ok else 1)

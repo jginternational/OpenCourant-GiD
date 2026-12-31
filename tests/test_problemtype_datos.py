@@ -22,6 +22,7 @@ GiD_EntitiesGroups assign placa_quad surfaces 1
 GiD_EntitiesGroups assign placa_tria surfaces 2
 GiD_EntitiesGroups assign todo surfaces {1 2}
 GiD_EntitiesGroups assign {borde ñ} lines 1
+puts $log "unidad inicial|[gid_groups_conds::give_mesh_unit]"
 gid_groups_conds::set_mesh_unit m
 GiD_Process Mescape Meshing ElemType Quadrilateral 1 escape
 GiD_Process Mescape Meshing ElemType Triangle 2 escape
@@ -93,7 +94,7 @@ puts $log "guardada|[file exists [OpenCourant::FicheroPreferencias]]|[OpenCouran
 GiD_Process Mescape Files Save
 GiD_Process Mescape Files New No escape
 GiD_Process Mescape Files Read {{{d}/placas.gid}} escape
-puts $log "reabierto|$::problemtype_current(Name)|[llength [OpenCourant::Grupos parts]]"
+puts $log "reabierto|$::problemtype_current(Name)|[llength [OpenCourant::Grupos parts]]|[gid_groups_conds::give_mesh_unit]"
 puts $log "caso|[OpenCourant::Escribir {{{d}/placas.dat}}]"
 """
 
@@ -128,11 +129,12 @@ with tempfile.TemporaryDirectory() as d:
     check("todos los errores previstos", len(errors) == len(wanted))
     info = {r[0]: r[1:] for r in rows}
     nq, nt = map(int, info["malla"])
+    check("la geometria empieza en mm", info["unidad inicial"] == ["mm"], info["unidad inicial"])
     check("el evento cancela y no deja .rad", info["cancela"] == ["2", "0"], info["cancela"])
     check("carpeta por la variable OC", info["carpeta"][1] == "1", info["carpeta"])
     check("rechaza una carpeta que no es OpenCourant", info["carpeta mala"] == ["1"])
     check("guarda la carpeta", info["guardada"][0] == "1", info["guardada"])
-    check("modelo guardado y reabierto", info["reabierto"] == ["opencourant", "2"], info["reabierto"])
+    check("modelo guardado y reabierto", info["reabierto"] == ["opencourant", "2", "m"], info["reabierto"])
 
     c = cards(Path(d, "placas_0000.rad"))
     check("cuadrilateros y triangulos en su Part", nq > 0 and nt > 0 and (len(c["/SHELL/1"]), len(c["/SH3N/2"])) == (nq, nt))

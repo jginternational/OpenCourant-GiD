@@ -48,7 +48,6 @@ def tcl_tubo(folder):
     top = malla_de_rad(Path(folder, "TUBE_0000.rad"), Path(folder, "tubo.msh"))
     return AYUDAS + f"""
 GiD_Process Mescape Files MeshRead {{{Path(folder, 'tubo.msh').as_posix()}}} escape
-gid_groups_conds::set_mesh_unit mm
 GiD_Groups create tubo
 GiD_Groups create extremo
 GiD_EntitiesGroups assign tubo elements [GiD_Mesh list element]

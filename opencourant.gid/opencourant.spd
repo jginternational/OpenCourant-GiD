@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <opencourant_data version="0.1">
-  <units/>
+  <units>
+    <!-- unidad inicial de la geometria: sin esto GiD usa m -->
+    <unit_mesh n="mm"/>
+  </units>
   <container n="unidades" pn="Unidades">
     <value n="unidad_malla" pn="Unidad de la geometría" unit_mesh_definition="1"/>
   </container>
