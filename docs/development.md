@@ -20,12 +20,15 @@ Variables: `OC` = OpenCourant folder; `GID` = GiD folder. Python 3 is enough, wi
 |---|---|---|
 | `tests/test_tube.py [FOLDER]` | OC | the whole chain with the tube in `reference/`, within 2% of each platform's values |
 | `tests/test_cards.py` | OC | `/SH3N` and `/ADMAS/1` |
+| `tests/test_cards_solid.py [FOLDER]` | OC | the phase 2 cards, with known solutions |
 | `tests/test_launcher.py` | OC | `run_case.py` and, on Linux, `opencourant.unix.bat` with the data GiD passes |
 | `tests/test_gid_post.py FOLDER [CASE]` | GID | that GiD reads the results of `test_tube.py` exactly as they are in the VTK files |
 | `tests/test_gid_mixed.py` | GID | meshes with several element types |
 | `tests/test_problemtype_tube.py [FOLDER]` | GID, OC | the tube built in GiD gives the values of `test_tube.py` |
 | `tests/test_problemtype_guide.py [FOLDER]` | GID, OC | the example in [guide.md](guide.md) |
 | `tests/test_problemtype_data.py` | GID, OC | units, several Parts, error messages, saving and reopening |
+| `tests/test_problemtype_solids.py [FOLDER]` | GID, OC | solids, supports, loads, contact and rigid bodies, with known solutions |
+| `tests/test_problemtype_contact.py` | GID, OC | self-contact of shells and a rigid body in the tube |
 | `tests/test_problemtype_windows.py` | GID | menu, tree and unloading of the problemtype, with GiD minimised |
 
 In PowerShell:

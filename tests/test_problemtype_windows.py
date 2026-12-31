@@ -40,6 +40,17 @@ gid_groups_conds::copyNode {//blockdata[@n='material' and @name='Steel']} {//con
 foreach n {property material} {
   puts $log "list $n|[get_domnode_attribute [[$::gid_groups_conds::doc documentElement] selectNodes "//condition\[@n='parts'\]/value\[@n='$n'\]"] values]"
 }
+GiD_Groups create floor
+set root [$::gid_groups_conds::doc documentElement]
+foreach {c n} {solids property force curve contact secondary} {
+  puts $log "list $n of $c|[get_domnode_attribute [$root selectNodes "//condition\[@n='$c'\]/value\[@n='$n'\]"] values]"
+}
+set law [$root selectNodes {//blockdata[@name='Steel']/value[@n='law']}]
+foreach v {elastic plastic} {
+  $law setAttribute v $v
+  gid_groups_conds::check_node_dependencies $law
+  puts $log "yield stress when $v|[get_domnode_attribute [$root selectNodes {//blockdata[@name='Steel']/value[@n='a']}] state]"
+}
 puts $log "texts|[join $texts /]"
 GiD_Process Mescape Data Defaults ProblemType Yes UNKNOWN escape
 update; after 500; update
@@ -51,6 +62,9 @@ for r in rows:
 info = {r[0]: r[1:] for r in rows}
 ok = (info["tk"] == ["0"] and info["menu"] == ["1"] and info["menu repeated"] == ["1"] and info["tree"] == ["1"]
       and info["list property"] == ["Shell"] and info["list material"] == ["Steel,Aluminium"]
+      and info["list property of solids"] == ["Solid"] and info["list curve of force"] == ["Constant"]
+      and info["list secondary of contact"] == ["(itself),floor"]
+      and info["yield stress when elastic"] == ["hidden"] and info["yield stress when plastic"] == ["normal"]
       and "Shell parts/Solid parts" in info["texts"][0] and info["unloaded"][1] == "0" and info["failures"] == [""])
 print("ok" if ok else "BAD")
 sys.exit(0 if ok else 1)

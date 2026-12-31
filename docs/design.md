@@ -18,12 +18,12 @@
 | Masses | added mass | `/ADMAS` | 1 |
 | Walls | rigid plane | `/RWALL/PLANE` | 1 |
 | Constraints and loads | fixed supports, imposed velocity, curves, forces | `/BCS`, `/IMPVEL`, `/FUNCT`, `/CLOAD` | 2 |
-| Contact | self-contact and between parts | `/INTER/TYPE7` (or 24) | 2 |
+| Contacts | self-contact and between parts | `/INTER/TYPE7`, `/SURF/SEG` | 2 |
 | Rigid bodies | main node and secondary nodes | `/RBODY` | 2 |
 | Output | animation fields, time histories | `/ANIM/*`, `/TH/*` | 1 |
 
 ## Files
-See [phase1.md](phase1.md). A `.transform` file will be added from the first published version on.
+See [phase1.md](phase1.md) and [phase2.md](phase2.md). A `.transform` file will be added from the first published version on.
 
 ## Execution and postprocessing
 Launcher: Starter, Engine, `anim_to_vtk` for each step, `vtk2gid.py`. Result: `<model>.post.msh/.res`.

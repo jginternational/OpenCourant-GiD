@@ -1,20 +1,21 @@
 # GiD problemtype for OpenCourant
 
-Prepares shell models in [GiD](https://www.gidsimulation.com), runs them with
+Prepares shell and solid models in [GiD](https://www.gidsimulation.com), runs them with
 [OpenCourant](https://github.com/OpenCourant/OpenCourant) (explicit FEM, a community fork of OpenRadioss) and opens the
 results in the GiD postprocessor.
 
 ![Square tube against a rigid wall: plastic strain at 10 ms](docs/img/tube.png)
 
-**Version 0.1, in development.** It handles shells that hit flat rigid walls. There is no contact between parts yet, and
-no solids, constraints or loads.
+**Version 0.2, in development.**
 
 ## What it includes
-- Shells with 3 and 4 nodes, organised in Parts (group + property + material).
-- Johnson-Cook material, without strain rate or temperature effects.
+- Shells with 3 and 4 nodes, tetrahedra and hexahedra, all linear, organised in Parts (group + property + material).
+- Johnson-Cook material, without strain rate or temperature effects, and elastic material.
+- Fixed supports, imposed velocities and forces that follow a curve in time.
+- Contact between parts and self-contact, with friction. Rigid bodies.
 - Initial velocity, added mass (total or per node) and flat rigid walls.
 - Input in any GiD unit; the model is always written in kg, mm and ms.
-- Results: displacement, velocity, von Mises stress and plastic strain.
+- Results: displacement, velocity, von Mises stress, plastic strain and contact forces.
 
 ## Requirements
 - GiD 18.2 or later (tested with 18.2.0-IR).
@@ -43,7 +44,8 @@ The [user guide](docs/guide.md) explains the data tree and builds the tube in th
 - [User guide](docs/guide.md): data tree, example, files and common problems.
 - [Development and tests](docs/development.md): how it works and how to run the tests.
 - [Design and phases](docs/design.md), [verified .rad format](docs/rad_format.md).
-- Reports: [phase 0, calculation chain](docs/phase0_windows.md); [phase 1, shell problemtype](docs/phase1.md).
+- Reports: [phase 0, calculation chain](docs/phase0_windows.md); [phase 1, shell problemtype](docs/phase1.md);
+  [phase 2, solids, loads and contact](docs/phase2.md).
 
 ## Licence
 This repository does not declare a licence yet. OpenCourant is a separate program, licensed under AGPL v3.

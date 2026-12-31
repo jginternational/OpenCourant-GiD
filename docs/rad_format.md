@@ -1,4 +1,4 @@
-# Verified .rad cards (tube case)
+# Verified .rad cards
 
 Complete, runnable example: `../reference/make_tube.py`.
 
@@ -23,8 +23,24 @@ Two files: `CASE_0000.rad` (model, read by the Starter) and `CASE_0001.rad` (con
 Engine: `/RUN/CASE/1` + end time, `/VERS/2026`, `/ANIM/DT`, `/ANIM/VECT/DISP`, `/ANIM/VECT/VEL`,
 `/ANIM/ELEM/VONM`, `/ANIM/ELEM/EPSP`, `/TFILE/4`, `/PRINT/-1000`.
 
-Not verified yet: `/INTER/*`, `/BCS`, `/IMPVEL`, `/FUNCT`, `/CLOAD`, `/RBODY`, `/BRICK`, `/TETRA4`,
-`/PROP/SOLID`, `/MAT/ELAST`.
+## Phase 2 cards
+Run in `tests/test_cards_solid.py`, which has complete examples.
+
+| Card | Contents used |
+|---|---|
+| `/MAT/ELAST/id` | density; E, nu |
+| `/PROP/SOLID/id` | Isolid (24 or 17) and 7 zeros, dn; two lines of 5 zeros; 3 integer zeros |
+| `/BRICK/part_id` | id, n1..n8, in GiD's order |
+| `/TETRA4/part_id` | id, n1..n4, in GiD's order |
+| `/FUNCT/id` | one time and value per line. The solver extrapolates after the last one |
+| `/BCS/id` | 3 blanks, `111 111` (translations, rotations), skew, group |
+| `/IMPVEL/id` | curve, direction, skew, sensor, group, frame, Icoor; time scale, value, Tstart, Tstop |
+| `/CLOAD/id` | curve, direction, skew, sensor, group, 0, time scale, force on each node |
+| `/RBODY/id` | main node, 3 zeros, added mass, group, 3 zeros; two lines of inertia; 3 integer zeros |
+| `/SURF/SEG/id` | segment, n1..n4 (triangle: n4 = n3). On solids, normal outwards |
+| `/INTER/TYPE7/id` | nodes, surface, options at 0 (solver defaults); friction and minimum gap on the 4th line |
+
+Engine: `/ANIM/VECT/CONT` (contact forces).
 
 ## Results
 `anim_to_vtk` writes ASCII VTK with `NODE_ID`, `ELEMENT_ID`, `PART_ID` and `2DELEM_*` / `3DELEM_*` fields.
