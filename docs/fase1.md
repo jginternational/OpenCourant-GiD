@@ -9,13 +9,15 @@ Ejecutado:
 - `tests/test_problemtype_datos.py`: malla generada en GiD (cuadriláteros y triángulos), geometría en metros, dos
   materiales y dos propiedades, otras unidades, mensajes de error, modelo guardado y reabierto, fallo del solver.
 - `tests/test_problemtype_ventanas.py`: menú, árbol, desplegables y descarga con Tk, con GiD minimizado.
+- `tests/test_problemtype_guia.py`: el tubo dibujado y mallado en GiD, como en [guia.md](guia.md).
 
-Sin comprobar: el aspecto y manejo de las ventanas (árbol, elegir la carpeta, mensajes, salida del cálculo) y todo Linux.
+En Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`), sin GiD:
+- `tests/test_tubo.py` y `tests/test_tarjetas.py`.
+- `tests/test_lanzador.py`: `opencourant.unix.bat` con los argumentos que pasa GiD, con espacios y acentos en las rutas.
 
-## Uso
-1. Cargar `opencourant.gid` como tipo de problema (o copiarlo en la carpeta `problemtypes` de GiD).
-2. Calcular > Carpeta de OpenCourant...: la carpeta que contiene `exec` y `hm_cfg_files`. Sin elegirla vale la variable `OC`.
-3. Rellenar el árbol, mallar, calcular y pasar a postproceso.
+Sin comprobar: el aspecto y manejo de las ventanas (árbol, elegir la carpeta, mensajes, salida del cálculo) y GiD para Linux.
+
+Uso: [guia.md](guia.md). Si no se elige la carpeta de OpenCourant, vale la variable de entorno `OC`.
 
 ## Árbol (.spd)
 Tipo: C = condición sobre grupos, B = lista que el usuario duplica (`blockdata`), V = valores.

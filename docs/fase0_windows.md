@@ -53,8 +53,8 @@ coordenadas, al importar la malla con `Files MeshRead` (comprobado en 18.2.0-IR 
 Se mantiene el tubo perfecto con referencias por plataforma en `tests/test_tubo.py`.
 
 ### Linux
-En WSL2 (Ubuntu 24.04, Python 3.12) `vtk2gid.py` da la misma salida que en Windows a partir de los mismos VTK. No se han
-ejecutado allí el solver, `run_case.py` ni `test_tubo.py` desde los cambios de esta fase.
+Repetido el 31-12-2026 en WSL2 (Ubuntu 24.04, Python 3.12, OpenCourant `latest-20261005`): `test_tubo.py` da las
+referencias de Linux (70,33 mm; 0,8729; 0,4746 GPa). `run_case.py` y `tools/run_case.sh` dan el mismo `.post.res`.
 
 ### Python
 GiD 18.2.0-IR trae Python (`scripts/tohil/windows/x64/python`; proc `GiD_Python_GetPythonExe`). `run_case.py` corre con él

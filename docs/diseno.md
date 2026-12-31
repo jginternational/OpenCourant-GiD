@@ -34,5 +34,5 @@ Lanzador: Starter, Engine, `anim_to_vtk` por cada paso, `vtk2gid.py`. Resultado:
 3. Windows, instalación, ejemplos propios, ayuda.
 
 ## Abierto
-- Linux: falta probar el problemtype y `run_case.py` (el `.unix.bat` está escrito, no ejecutado).
+- Linux: el lanzador está probado; falta probar el problemtype dentro de GiD para Linux.
 - ¿Reutilizar las definiciones de `hm_cfg_files` para generar el árbol? Son parte de un repo AGPL.
