@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory() as d, zipfile.ZipFile(target) as z:
     names = z.namelist()
     checks = {
         "everything is inside opencourant.gid": all(n.startswith("opencourant.gid/") for n in names),
+        "it includes the licence": z.read("opencourant.gid/LICENSE") == (root / "LICENSE").read_bytes(),
         "no leftovers": not [n for n in names if "__pycache__" in n or n.endswith((".pyc", ".rad"))],
         "the Linux launcher is executable and has Unix line ends":
             z.getinfo("opencourant.gid/opencourant.unix.bat").external_attr >> 16 & 0o111 == 0o111

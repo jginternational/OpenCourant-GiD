@@ -43,7 +43,7 @@ Not checked: other GiD versions, Calculate remote, a native Linux desktop.
   the folder is known, so the folder goes to `run_case.py` in the variable `OPENCOURANT_FOLDER`.
 - **No `.transform` file.** No field has changed its name, so GiD updates the saved models by itself.
 - **Examples as scripts, not as saved models.** They are always written for the current version of the tree.
+- **MIT licence**, chosen after version 0.3 was finished. The zip includes it.
 
 ## Pending
-- Licence of the repository: none declared yet.
 - Publishing the zip as a release.

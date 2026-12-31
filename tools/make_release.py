@@ -3,7 +3,8 @@
 
 Usage: python tools/make_release.py
 
-It only packs the files that git tracks, so nothing local gets in, and stops if the versions or the help do not match.
+It only packs the files that git tracks, and the licence, so nothing local gets in.
+It stops if the versions or the help do not match.
 """
 import re, subprocess, sys, zipfile
 from pathlib import Path
@@ -35,7 +36,8 @@ def main():
             if name.endswith(".unix.bat"):
                 data = data.replace(b"\r\n", b"\n")
             z.writestr(info, data)
-    print(f"{target}: {len(names) - 1} files, {target.stat().st_size // 1024} KB")
+        z.write(ROOT / "LICENSE", "opencourant.gid/LICENSE")
+    print(f"{target}: {len(names)} files, {target.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

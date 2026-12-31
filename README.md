@@ -53,4 +53,4 @@ The [user guide](docs/guide.md) explains the data tree and builds the tube in th
   [phase 2, solids, loads and contact](docs/phase2.md); [phase 3, examples, help and installation](docs/phase3.md).
 
 ## Licence
-This repository does not declare a licence yet. OpenCourant is a separate program, licensed under AGPL v3.
+[MIT](LICENSE): free to use, change and distribute, without any warranty. OpenCourant is a separate program, licensed under AGPL v3.
