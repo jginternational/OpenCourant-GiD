@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Packs the problemtype in output/opencourant-VERSION.zip, ready to unzip in a GiD problemtypes folder.
+
+Usage: python tools/make_release.py
+
+It only packs the files that git tracks, so nothing local gets in, and stops if the versions or the help do not match.
+"""
+import re, subprocess, sys, zipfile
+from pathlib import Path
+
+import build_help
+
+ROOT = Path(__file__).resolve().parents[1]
+PT = ROOT / "opencourant.gid"
+
+
+def main():
+    version = re.search(r"<Version>(.+?)</Version>", (PT / "opencourant.xml").read_text(encoding="utf-8"))[1]
+    tree = re.search(r'<opencourant_data version="(.+?)"', (PT / "opencourant.spd").read_text(encoding="utf-8"))[1]
+    if version != tree:
+        sys.exit(f"opencourant.xml has version {version} and opencourant.spd {tree}")
+    if subprocess.run([sys.executable, build_help.__file__, "--check"]).returncode:
+        sys.exit(1)
+    names = subprocess.run(["git", "ls-files", "opencourant.gid"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    target = ROOT / "output" / f"opencourant-{version}.zip"
+    target.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in filter(None, names):
+            info = zipfile.ZipInfo.from_file(ROOT / name, name)
+            # Linux needs the .bat to be executable, also when the zip is made on Windows
+            info.external_attr = (0o100755 if name.endswith(".unix.bat") else 0o100644) << 16
+            info.create_system = 3
+            info.compress_type = zipfile.ZIP_DEFLATED
+            data = (ROOT / name).read_bytes()
+            if name.endswith(".unix.bat"):
+                data = data.replace(b"\r\n", b"\n")
+            z.writestr(info, data)
+    print(f"{target}: {len(names) - 1} files, {target.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()
