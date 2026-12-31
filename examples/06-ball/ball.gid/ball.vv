@@ -1,0 +1,33 @@
+BeginZE
+   x -194.051727294921875 193.405975341796875
+   y 158.211883544921875 -132.381378173828125
+   z -484.942352294921875 470.994659423828125
+   e 145.296630859375
+   v 0 0 0
+   r 0
+   m -0.342020243406295776 -0.397131234407424927 0.851650714874267578 0 0.93969261646270752 -0.14454399049282074 0.309975594282150269 0 0 0.906307816505432129 0.422618240118026733 0 0 0 0 1
+   c -0.00305278599262237549 0.0405571796000003815 6.97385931015014648
+   pd 0
+   pno 0
+   pfo 0
+   pf 4
+   pv 0
+   NowUse 1
+   DrawingType 0
+   LightVector 90 90 150 0
+   OGLShadow(UseShadows) 0
+   OGLShadow(RenderMode) RenderNice
+   OGLShadow(ShadowBias) -0.002
+   OGLShadow(AmbientShadows) 1
+   OGLShadow(UseFBO) 1
+   OGLShadow(FBOSize) 2048
+   OGLShadow(DimmedLightFactor) 0.02
+   OGLStereo(UseStereo) 0
+   OGLStereo(RelativeEyeDistance) 1
+   OGLStereo(FlipEyes) 0
+   OGLStereo(StereoMode) AnaglyphColors
+   OGLStereo(EyeDistance) 0.075
+   OGLStereo(LeftEyeDistance) 1 0 0 1
+   OGLStereo(RightEyeDistance) 0 1 1 1
+EndZE
+

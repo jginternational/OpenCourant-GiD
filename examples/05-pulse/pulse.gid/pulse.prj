@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gid version="15.0">
+  <pre>
+    <layer_to_use name="Layer0"/>
+    <groups>
+      <group id="1" name="plate" color="#ffaaaaff"/>
+      <group id="2" name="edges" color="#0000ffff"/>
+    </groups>
+    <entities_groups>
+      <entities_group name="lines">
+        <vector name="entity_ids" length="4" type="integer">1:4</vector>
+        <vector name="entity_num_groups" length="4" type="ushort">1x4</vector>
+        <vector name="entity_groups" length="4" type="ushort">2x4</vector>
+      </entities_group>
+      <entities_group name="surfaces">
+        <vector name="entity_ids" length="1" type="integer">1</vector>
+        <vector name="entity_num_groups" length="1" type="ushort">1</vector>
+        <vector name="entity_groups" length="1" type="ushort">1</vector>
+      </entities_group>
+      <entities_group name="nodes">
+        <vector name="entity_ids" length="1681" type="integer">1:1681</vector>
+        <vector name="entity_num_groups" length="1681" type="ushort">2x3 1 2 2 1x3 2 2 1x4 2 2 1x5 2 2 1x9 2 2 1x8 2 2 1x11 2 2 1x13 2 2 1x14 2 2 1x15 2 2 1x15 2 2 1x20 2 2 1x21 2 2 1x22 2 1 2 1x21 2 2 1x25 2 2 1x26 2 2 1x29 2 2 1x29 2 2 1x30 2 2 1x35 2 2 1x33 2 2 1x34 2 2 1x37 2 1 2 1x41 2 2 1x42 2 2 1x40 2 2 1x42 2 2 1x48 2 2 1x44 2 2 1x51 2 2 1x49 2 2 1x51 2 2 1x56 2 2 1x51 2 2 1x59 2 2 1x54 2 2 1x64 2 1 2 1x60 2 1 2x3 1 1 2x4 1 1 2 2 1x11 2 1 2 1 1 2 2 1x8 2 1 1 2 1x4 2 2 1x8 2 2 1x16 2 2 1x7 2 2 1x10 2 2 1x12 2 2 1x8 2 2 1x15 2 2 1x12 2 2 1x14 2 2 1x9 2 2 1x12 2 2 1x14 2 2 1x8 2 2 1x15 2 2 1x12 2 2 1x8 2 2 1x11 2 2 1x12 2 2 1x9 2 2 1x8 2 2 1x8 2 2 1x9 2 2 1x8 2 2 1x7 2 2 1x6 2 2 1x5 2 2 1x4 2 2 1x3 2 2 1 1 2 2 1 2x5</vector>
+        <vector name="entity_groups" length="1841" type="ushort">2 1 2 1 2 1 1 2 1 2 1x4 2 1 2 1x5 2 1 2 1x6 2 1 2 1x10 2 1 2 1x9 2 1 2 1x12 2 1 2 1x14 2 1 2 1x15 2 1 2 1x16 2 1 2 1x16 2 1 2 1x21 2 1 2 1x22 2 1 2 1x23 2 1 1 2 1x22 2 1 2 1x26 2 1 2 1x27 2 1 2 1x30 2 1 2 1x30 2 1 2 1x31 2 1 2 1x36 2 1 2 1x34 2 1 2 1x35 2 1 2 1x38 2 1 1 2 1x42 2 1 2 1x43 2 1 2 1x41 2 1 2 1x43 2 1 2 1x49 2 1 2 1x45 2 1 2 1x52 2 1 2 1x50 2 1 2 1x52 2 1 2 1x57 2 1 2 1x52 2 1 2 1x60 2 1 2 1x55 2 1 2 1x65 2 1 1 2 1x61 2 1 1 2 1 2 1 2 1x3 2 1 2 1 2 1 2 1x3 2 1 2 1x12 2 1 1 2 1x3 2 1 2 1x9 2 1x3 2 1x5 2 1 2 1x9 2 1 2 1x17 2 1 2 1x8 2 1 2 1x11 2 1 2 1x13 2 1 2 1x9 2 1 2 1x16 2 1 2 1x13 2 1 2 1x15 2 1 2 1x10 2 1 2 1x13 2 1 2 1x15 2 1 2 1x9 2 1 2 1x16 2 1 2 1x13 2 1 2 1x9 2 1 2 1x12 2 1 2 1x13 2 1 2 1x10 2 1 2 1x9 2 1 2 1x9 2 1 2 1x10 2 1 2 1x9 2 1 2 1x8 2 1 2 1x7 2 1 2 1x6 2 1 2 1x5 2 1 2 1x4 2 1 2 1x3 2 1 2 1 1 2 1 2 1 2 1 2 1 2 1</vector>
+      </entities_group>
+      <entities_group name="elements">
+        <vector name="entity_ids" length="1600" type="integer">1:1600</vector>
+        <vector name="entity_num_groups" length="1600" type="ushort">1x1600</vector>
+        <vector name="entity_groups" length="1600" type="ushort">1x1600</vector>
+      </entities_group>
+      <entities_group name="faces">
+        <vector name="entity_ids" length="156" type="integer">1:41 80 81 120 121 160 161 200 201 240 241 280 281 320 321 360 361 400 401 440 441 480 481 520 521 560 561 600 601 640 641 680 681 720 721 760 761 800 801 840 841 880 881 920 921 960 961 1000 1001 1040 1041 1080 1081 1120 1121 1160 1161 1200 1201 1240 1241 1280 1281 1320 1321 1360 1361 1400 1401 1440 1441 1480 1481 1520 1521 1560:1600</vector>
+        <vector name="entity_num_faces" length="156" type="uchar">2 1x38 2 1x76 2 1x38 2</vector>
+        <vector name="entity_faces" length="160" type="uchar">4 3 4x39 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 3 1 2 3 2x38 1 2</vector>
+        <vector name="face_num_groups" length="160" type="ushort">1x160</vector>
+        <vector name="face_groups" length="160" type="ushort">2x160</vector>
+      </entities_group>
+    </entities_groups>
+  </pre>
+</gid>

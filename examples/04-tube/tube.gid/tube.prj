@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gid version="15.0">
+  <pre>
+    <layer_to_use name="Layer0"/>
+    <groups>
+      <group id="1" name="tube" color="#ffaaaaff"/>
+      <group id="2" name="end" color="#0000ffff"/>
+    </groups>
+    <entities_groups>
+      <entities_group name="lines">
+        <vector name="entity_ids" length="4" type="integer">5:8</vector>
+        <vector name="entity_num_groups" length="4" type="ushort">1x4</vector>
+        <vector name="entity_groups" length="4" type="ushort">2x4</vector>
+      </entities_group>
+      <entities_group name="surfaces">
+        <vector name="entity_ids" length="4" type="integer">1:4</vector>
+        <vector name="entity_num_groups" length="4" type="ushort">1x4</vector>
+        <vector name="entity_groups" length="4" type="ushort">1x4</vector>
+      </entities_group>
+      <entities_group name="nodes">
+        <vector name="entity_ids" length="1240" type="integer">1:1240</vector>
+        <vector name="entity_num_groups" length="1240" type="ushort">1x1160 2 1 2x4 1 1 2 2 1x4 2 2 1x4 2 2 1x3 2 2 1x8 2 2 1x4 2 2 1x6 2 2 1x3 2x6 1 1 2x4 1 1 2x4 1 2x7</vector>
+        <vector name="entity_groups" length="1280" type="ushort">1x1160 2 1 1 2 1 2 1 2 1 2 1x3 2 1 2 1x5 2 1 2 1x5 2 1 2 1x4 2 1 2 1x9 2 1 2 1x5 2 1 2 1x7 2 1 2 1x4 2 1 2 1 2 1 2 1 2 1 2 1x3 2 1 2 1 2 1 2 1x3 2 1 2 1 2 1 2 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1</vector>
+      </entities_group>
+      <entities_group name="elements">
+        <vector name="entity_ids" length="1200" type="integer">1:1200</vector>
+        <vector name="entity_num_groups" length="1200" type="ushort">1x1200</vector>
+        <vector name="entity_groups" length="1200" type="ushort">1x1200</vector>
+      </entities_group>
+      <entities_group name="faces">
+        <vector name="entity_ids" length="40" type="integer">291:300 591:600 891:900 1191:1200</vector>
+        <vector name="entity_num_faces" length="40" type="uchar">1x40</vector>
+        <vector name="entity_faces" length="40" type="uchar">2x40</vector>
+        <vector name="face_num_groups" length="40" type="ushort">1x40</vector>
+        <vector name="face_groups" length="40" type="ushort">2x40</vector>
+      </entities_group>
+    </entities_groups>
+  </pre>
+</gid>

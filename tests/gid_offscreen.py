@@ -24,7 +24,7 @@ def run_tcl(script, timeout=60, images=True, windows=False):
                        f'if {{[catch {{\n{script}\n}} err]}} {{ puts $log "ERROR $err" }}\nclose $log\nexit\n',
                        encoding="utf-8")
         # without this, GiD with windows opens its first-run configuration dialog and waits for the user
-        Path(d, "gid.ini").write_text("OpenGL(Configured) 1\nTheme_configured 1\n")
+        Path(d, "gid.ini").write_text("OpenGL(Configured) 1\nTheme_configured 1\nLanguage en\n")
         program = ([offscreen, "-offscreen", "1200x900", "-noredirect"] if images
                    else [normal, "-n2" if windows else "-n"])
         # own console on Windows: when tests run at the same time, one GiD can send Ctrl-C to the solver of another

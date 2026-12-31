@@ -85,12 +85,42 @@ proc OpenCourant::BeforeRun { batfilename basename dir problemtypedir gidexe arg
 # curves over time (<model>.grf). GiD only opens them by itself if the model also has a .vv file (saved views)
 proc OpenCourant::LoadCurves { results } {
     set file [regsub {(\.post)?(\.(res|msh|bin))?$} $results {}].grf
-    foreach set [GiD_GraphSet list] {
-        if { [llength [GiD_Graph list $set]] } {
-            return
-        }
+    if { ![file exists $file] } {
+        return
     }
-    if { [file exists $file] } {
+    set loaded 0
+    foreach set [GiD_GraphSet list] {
+        incr loaded [llength [GiD_Graph list $set]]
+    }
+    if { !$loaded } {
         GiD_Process Mescape Results Graphs ReadGraph $file escape
     }
+    # GiD reads the file after this event
+    after 200 OpenCourant::ColourCurves 20
+}
+
+# the colours of GiD include yellow, which cannot be read on white. X, Y and Z like the axes: red, green and blue
+proc OpenCourant::ColourCurves { { tries 0 } } {
+    set count 0
+    foreach set [GiD_GraphSet list] {
+        incr count [llength [GiD_Graph list $set]]
+    }
+    if { !$count } {
+        if { $tries } {
+            after 200 OpenCourant::ColourCurves [expr {$tries-1}]
+        }
+        return
+    }
+    set shown [GiD_GraphSet current]
+    foreach set [GiD_GraphSet list] {
+        GiD_GraphSet current $set
+        set k 0
+        foreach graph [GiD_Graph list $set] {
+            set colour [lindex {#d62728 #2ca02c #1f5fd0 #e07b00 #7b3fa0 #111111} [expr {$k % 6}]]
+            incr k
+            GiD_Process Mescape Results Graphs OptionsGraph ColorGraphs $graph $colour
+            GiD_Process Mescape Results Graphs OptionsGraph StyleGraphs $graph Line
+        }
+    }
+    GiD_GraphSet current $shown
 }
