@@ -7,6 +7,10 @@ namespace eval OpenCourant::Examples {
         "Tube against a wall" Tube
         "Steel bar in tension" Bar
         "Ball against a plate" Ball
+        "Frame of beams" Frame
+        "Block hanging from springs" Springs
+        "Plate under a pressure pulse" Pulse
+        "Ball through a plate" Break
     }
 }
 
@@ -107,6 +111,7 @@ proc OpenCourant::Examples::Tube { } {
     Assign velocity tube surface vz -10 m/s
     Assign mass end line value 100 kg
     Assign wall tube surface distance 2 mm
+    Assign history end line
 
     GiD_Process Mescape Meshing ElemType Quadrilateral $surfaces escape
     GiD_Process Mescape Meshing Structured Surfaces {*}$surfaces escape \
@@ -132,8 +137,9 @@ proc OpenCourant::Examples::Bar { } {
     Assign fixed symmetry_y surface tx No {} tz No {}
     Assign fixed symmetry_z surface tx No {} ty No {}
     Assign impvel end surface value 2 m/s curve Ramp {}
+    Assign history end surface reaction Yes {}
     Put {//container[@n='analysis']} end_time 1.01 ms
-    Put {//container[@n='output']} dt_anim 0.1 ms
+    Put {//container[@n='output']} dt_anim 0.1 ms dt_th 0.01 ms
 
     GiD_Process Mescape Meshing ElemType Hexahedra 1 escape
     GiD_Process Mescape Meshing Structured Volumes 1 escape \
@@ -141,8 +147,8 @@ proc OpenCourant::Examples::Bar { } {
     Mesh 3
 }
 
-# rigid steel ball, 40 mm across, at 20 m/s against a clamped plate of 200 x 200 x 2 mm
-proc OpenCourant::Examples::Ball { } {
+# rigid steel ball, 40 mm across, against a clamped plate of 200 x 200 mm
+proc OpenCourant::Examples::BallAndPlate { thickness speed divisions } {
     GiD_Process Mescape Geometry Create Object Rectangle -100,-100,0 100,100,0 escape
     set edges [GiD_Geometry list line]
     GiD_Process Mescape Geometry Create Object Sphere 0,0,22 20 escape escape Mescape
@@ -151,18 +157,112 @@ proc OpenCourant::Examples::Ball { } {
     Group ball volumes 1
     Group ball_surface surfaces [lrange [GiD_Geometry list surface] 1 end]
 
-    Put {//blockdata[@n='shell']} thickness 2 mm
+    Put {//blockdata[@n='shell']} thickness $thickness mm
     Assign parts plate surface
     Assign solids ball volume
     Assign rigid ball volume
-    Assign velocity ball volume vz -20 m/s
+    Assign velocity ball volume vz -$speed m/s
     Assign fixed edges line rx Yes {} ry Yes {} rz Yes {}
     # the surface is the one of the solid: with the plate, contact would start half a thickness too soon
     Assign contact ball_surface surface secondary plate {} friction 0.1 {}
+    Assign history ball volume velocity Yes {}
+
+    GiD_Process Mescape Meshing ElemType Quadrilateral 1 escape
+    GiD_Process Mescape Meshing Structured Surfaces 1 escape $divisions {*}$edges escape escape
+    Mesh 5
+}
+
+proc OpenCourant::Examples::Ball { } {
+    BallAndPlate 2 20 40
     Put {//container[@n='analysis']} end_time 3.01 ms
-    Put {//container[@n='output']} dt_anim 0.15 ms
+    Put {//container[@n='output']} dt_anim 0.15 ms dt_th 0.02 ms
+}
+
+# the same ball, faster and against a thinner plate that breaks
+proc OpenCourant::Examples::Break { } {
+    BallAndPlate 1 100 50
+    Put {//blockdata[@n='material']} c 0.02 {} failure 0.3 {}
+    Put {//container[@n='analysis']} end_time 1.01 ms
+    Put {//container[@n='output']} dt_anim 0.05 ms dt_th 0.005 ms
+}
+
+# plane frame, 1500 x 1000 mm, of steel tube 60 x 3 mm, pushed sideways with 5 kN applied slowly
+proc OpenCourant::Examples::Frame { } {
+    foreach { x z } { 0 0 0 1000 1500 1000 1500 0 } { GiD_Geometry create point append Layer0 $x 0 $z }
+    foreach { p q } { 1 2 2 3 3 4 } { GiD_Geometry create line append stline Layer0 $p $q }
+    Group frame lines {1 2 3}
+    Group feet points {1 4}
+    Group corner points 2
+
+    Put {//blockdata[@n='curve']} points "0 0; 200 1" {}
+    [[OpenCourant::Root] selectNodes {//blockdata[@n='curve']}] setAttribute name Slow
+    Put {//blockdata[@n='beam']} shape tube {} d 60 mm t 3 mm
+    # the section is round, so any direction not parallel to the beams will do
+    Assign beams frame line hy 1 {} hz 0 {}
+    Assign fixed feet point rx Yes {} ry Yes {} rz Yes {}
+    Assign force corner point direction X {} value 5 kN curve Slow {}
+    Assign history corner point
+    Assign history feet point displacement No {} reaction Yes {}
+    Put {//container[@n='analysis']} end_time 250.1 ms threads 1 {}
+    Put {//container[@n='output']} dt_anim 10 ms dt_th 0.5 ms
+
+    GiD_Process Mescape Meshing Structured Lines 20 1 2 3 escape escape
+    Mesh 50
+}
+
+# steel block of 100 mm hanging from four springs of 5 N/mm, with some damping, released under gravity
+proc OpenCourant::Examples::Springs { } {
+    GiD_Process Mescape Geometry Create Object Rectangle 0,0,0 100,100,0 escape
+    GiD_Process Mescape Utilities Copy Surfaces Duplicate DoExtrude Volumes MaintainLayers \
+        Translation FNoJoin 0,0,0 FNoJoin 0,0,100 1 escape Mescape
+    set lines [list]
+    set hooks [list]
+    foreach p [GiD_Geometry list point] {
+        lassign [lrange [GiD_Geometry get point $p] 1 3] x y z
+        if { $z == 100 } {
+            lappend hooks [GiD_Geometry create point append Layer0 $x $y 200]
+            lappend lines [GiD_Geometry create line append stline Layer0 $p [lindex $hooks end]]
+        }
+    }
+    Group block volumes 1
+    Group springs lines $lines
+    Group hooks points $hooks
+
+    Put {//blockdata[@n='spring']} stiffness 0.005 kN/mm damping 10 kg/s
+    Assign solids block volume
+    Assign springs springs line
+    Assign fixed hooks point
+    Assign gravity block volume
+    Assign history block volume
+    Put {//container[@n='analysis']} end_time 300.1 ms threads 1 {}
+    Put {//container[@n='output']} dt_anim 10 ms dt_th 1 ms
+
+    GiD_Process Mescape Meshing ElemType Hexahedra 1 escape
+    GiD_Process Mescape Meshing Structured Volumes 1 escape 2 {*}[Lines { $z1 <= 100 && $z2 <= 100 }] escape escape
+    GiD_Process Mescape Meshing Structured Lines 1 {*}$lines escape escape
+    Mesh 50
+}
+
+# clamped steel plate of 400 x 400 x 3 mm under a pressure that drops from 2 MPa to 0 in 0.5 ms
+proc OpenCourant::Examples::Pulse { } {
+    GiD_Process Mescape Geometry Create Object Rectangle -200,-200,0 200,200,0 escape
+    set edges [GiD_Geometry list line]
+    Group plate surfaces 1
+    Group edges lines $edges
+
+    Put {//blockdata[@n='shell']} thickness 3 mm
+    Put {//blockdata[@n='material']} c 0.02 {}
+    Put {//blockdata[@n='curve']} points "0 1; 0.5 0" {}
+    [[OpenCourant::Root] selectNodes {//blockdata[@n='curve']}] setAttribute name Pulse
+    Assign parts plate surface
+    Assign fixed edges line rx Yes {} ry Yes {} rz Yes {}
+    Assign pressure plate surface value 2 MPa curve Pulse {}
+    Assign history plate surface
+    Assign history edges line displacement No {} reaction Yes {}
+    Put {//container[@n='analysis']} end_time 5.01 ms
+    Put {//container[@n='output']} dt_anim 0.25 ms dt_th 0.02 ms
 
     GiD_Process Mescape Meshing ElemType Quadrilateral 1 escape
     GiD_Process Mescape Meshing Structured Surfaces 1 escape 40 {*}$edges escape escape
-    Mesh 5
+    Mesh 10
 }

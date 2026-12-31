@@ -4,6 +4,7 @@
 Usage: vtk2gid.py OUTPUT step001.vtk step002.vtk ...
 The (undeformed) mesh is taken from the first file, which must be time 0.
 Auxiliary entities are skipped (ELEMENT_ID <= 0, e.g. the drawing of the rigid wall).
+Broken elements have no value from the step in which they are deleted, and GiD does not colour them.
 """
 import sys
 
@@ -56,6 +57,12 @@ def read_vtk(path):
     return out
 
 
+def broken(first, step):
+    """elements deleted since the start. The solids of a rigid body have status 0 from the beginning"""
+    start, now = (v["scalars"].get("EROSION_STATUS", (None, []))[1] for v in (first, step))
+    return {c for c, (a, b) in enumerate(zip(start, now)) if a and not b}
+
+
 def main(base, paths):
     first = read_vtk(paths[0])
     elem_ids = [int(v) for v in first["scalars"]["ELEMENT_ID"][1]]
@@ -85,6 +92,7 @@ def main(base, paths):
         for path in paths:
             step = read_vtk(path)
             t = step["time"]
+            gone = broken(first, step)
             for name, (_, v) in step["vectors"].items():
                 f.write(f'Result "{name}" "OpenCourant" {t:.9g} Vector OnNodes\nValues\n')
                 for p in used:
@@ -103,7 +111,8 @@ def main(base, paths):
                 # GiD splits the field and cannot show triangles and quadrilaterals together
                 f.write(f'Result "{name}" "OpenCourant" {t:.9g} Scalar OnGaussPoints "GP_ELEMENT_1"\nValues\n')
                 for c in cells:
-                    f.write(f"{elem_ids[c]} {v[c]:.7g}\n")
+                    if c not in gone:
+                        f.write(f"{elem_ids[c]} {v[c]:.7g}\n")
                 f.write("End Values\n")
     print(f"{len(used)} nodes, {sum(map(len, keep.values()))} elements, {len(paths)} steps")
 

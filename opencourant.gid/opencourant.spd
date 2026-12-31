@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<opencourant_data version="0.3">
+<opencourant_data version="0.5">
   <units>
     <!-- initial geometry unit: without this GiD uses m -->
     <unit_mesh n="mm"/>
@@ -10,7 +10,7 @@
 
   <container n="analysis" pn="Analysis">
     <value n="end_time" pn="End time" v="10" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
-    <value n="threads" pn="Threads" v="4" string_is="integer" help="Number of threads used by the Engine"/>
+    <value n="threads" pn="Threads" v="4" string_is="integer" help="Number of threads used by the Engine. Models of a few hundred elements run faster with 1"/>
   </container>
 
   <include path="xml/materials.xml"/>
@@ -23,6 +23,55 @@
     <blockdata n="solid" name="Solid" sequence="1" editable_name="unique" morebutton="0" help="/PROP/SOLID">
       <value n="formulation" pn="Hexahedra" v="24" editable="0" values="24,17" dict="24,One point (HEPH),17,Full integration (H8C)" help="Isolid. Tetrahedra always have one integration point"/>
     </blockdata>
+    <blockdata n="beam" name="Beam" sequence="1" editable_name="unique" morebutton="0" help="/PROP/BEAM">
+      <value n="shape" pn="Section" v="circle" editable="0" values="circle,tube,rectangle,general" dict="circle,Circle,tube,Tube,rectangle,Rectangle,general,General">
+        <dependencies value="circle" node="../value[@n='d']" att1="state" v1="normal"/>
+        <dependencies value="circle" node="../value[@n='t']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='b']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='h']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='area']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='Iyy']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='Izz']" att1="state" v1="hidden"/>
+        <dependencies value="circle" node="../value[@n='J']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='d']" att1="state" v1="normal"/>
+        <dependencies value="tube" node="../value[@n='t']" att1="state" v1="normal"/>
+        <dependencies value="tube" node="../value[@n='b']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='h']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='area']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='Iyy']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='Izz']" att1="state" v1="hidden"/>
+        <dependencies value="tube" node="../value[@n='J']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='d']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='t']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='b']" att1="state" v1="normal"/>
+        <dependencies value="rectangle" node="../value[@n='h']" att1="state" v1="normal"/>
+        <dependencies value="rectangle" node="../value[@n='area']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='Iyy']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='Izz']" att1="state" v1="hidden"/>
+        <dependencies value="rectangle" node="../value[@n='J']" att1="state" v1="hidden"/>
+        <dependencies value="general" node="../value[@n='d']" att1="state" v1="hidden"/>
+        <dependencies value="general" node="../value[@n='t']" att1="state" v1="hidden"/>
+        <dependencies value="general" node="../value[@n='b']" att1="state" v1="hidden"/>
+        <dependencies value="general" node="../value[@n='h']" att1="state" v1="hidden"/>
+        <dependencies value="general" node="../value[@n='area']" att1="state" v1="normal"/>
+        <dependencies value="general" node="../value[@n='Iyy']" att1="state" v1="normal"/>
+        <dependencies value="general" node="../value[@n='Izz']" att1="state" v1="normal"/>
+        <dependencies value="general" node="../value[@n='J']" att1="state" v1="normal"/>
+      </value>
+      <value n="d" pn="Diameter" v="10" unit_magnitude="L" units="mm" string_is="double_positive_non_zero" help="Outer diameter"/>
+      <value n="t" pn="Wall thickness" v="1" unit_magnitude="L" units="mm" string_is="double_positive_non_zero"/>
+      <value n="b" pn="Width" v="10" unit_magnitude="L" units="mm" string_is="double_positive_non_zero"/>
+      <value n="h" pn="Height" v="20" unit_magnitude="L" units="mm" string_is="double_positive_non_zero" help="Along the direction given in Beam parts"/>
+      <value n="area" pn="Area" v="100" unit_magnitude="L^2" units="mm^2" string_is="double_positive_non_zero"/>
+      <value n="Iyy" pn="Inertia Iyy" v="1000" unit_magnitude="L^4" units="mm^4" string_is="double_positive_non_zero" help="About the direction of the height"/>
+      <value n="Izz" pn="Inertia Izz" v="1000" unit_magnitude="L^4" units="mm^4" string_is="double_positive_non_zero" help="About the direction of the width"/>
+      <value n="J" pn="Torsion constant" v="2000" unit_magnitude="L^4" units="mm^4" string_is="double_positive_non_zero"/>
+    </blockdata>
+    <blockdata n="spring" name="Spring" sequence="1" editable_name="unique" morebutton="0" help="/PROP/SPRING: pulls and pushes along its line">
+      <value n="stiffness" pn="Stiffness" v="1" unit_magnitude="F/L" units="kN/mm" string_is="double_positive_non_zero"/>
+      <value n="damping" pn="Damping" v="0" unit_magnitude="M/T" units="kg/s" string_is="double_positive" help="Force over velocity. 1 kg/s = 1 N s/m"/>
+      <value n="mass" pn="Mass" v="0.001" unit_magnitude="M" units="kg" string_is="double_positive_non_zero" help="Of each spring. The solver needs it for the time step"/>
+    </blockdata>
   </container>
 
   <condition n="parts" pn="Shell parts" ov="surface" ovm="element" ov_element_types="triangle,quadrilateral" help="Part: group of shells with its property and material">
@@ -33,6 +82,18 @@
   <condition n="solids" pn="Solid parts" ov="volume" ovm="element" ov_element_types="tetrahedra,hexahedra" help="Part: group of solids with its property and material">
     <value n="property" pn="Property" editable="0" v="Solid" values="[OpenCourant::Names %W solid]"/>
     <value n="material" pn="Material" editable="0" v="Steel" values="[OpenCourant::Names %W material]"/>
+  </condition>
+
+  <condition n="beams" pn="Beam parts" ov="line" ovm="element" ov_element_types="linear" help="Part: group of lines with its section and material">
+    <value n="property" pn="Property" editable="0" v="Beam" values="[OpenCourant::Names %W beam]"/>
+    <value n="material" pn="Material" editable="0" v="Steel" values="[OpenCourant::Names %W material]"/>
+    <value n="hx" pn="Direction of the height X" v="0.0" string_is="double" help="Orients the section. It cannot be parallel to the beam"/>
+    <value n="hy" pn="Direction of the height Y" v="0.0" string_is="double" help="Orients the section. It cannot be parallel to the beam"/>
+    <value n="hz" pn="Direction of the height Z" v="1.0" string_is="double" help="Orients the section. It cannot be parallel to the beam"/>
+  </condition>
+
+  <condition n="springs" pn="Springs" ov="line" ovm="element" ov_element_types="linear" help="Group of lines. Mesh each line with a single element: each element is a spring">
+    <value n="property" pn="Property" editable="0" v="Spring" values="[OpenCourant::Names %W spring]"/>
   </condition>
 
   <container n="curves" pn="Curves">
@@ -59,6 +120,15 @@
       <value n="distribution" pn="The force is" v="total" editable="0" values="total,node" dict="total,Group total,node,Of each node" help="The total is shared equally among the nodes"/>
       <value n="direction" pn="Direction" v="Z" editable="0" values="X,Y,Z"/>
       <value n="value" pn="Force" v="1.0" unit_magnitude="F" units="kN" string_is="double"/>
+      <value n="curve" pn="Curve" v="Constant" editable="0" values="[OpenCourant::Names %W curve]" help="The value is multiplied by this curve"/>
+    </condition>
+    <condition n="pressure" pn="Pressure" ov="surface" ovm="face_element,element" help="Pressure on shells or on faces of solids (/PLOAD). It pushes against the outer side of solids, and against the side of shells that their normal points to">
+      <value n="value" pn="Pressure" v="1.0" unit_magnitude="P" units="MPa" string_is="double"/>
+      <value n="curve" pn="Curve" v="Constant" editable="0" values="[OpenCourant::Names %W curve]" help="The value is multiplied by this curve"/>
+    </condition>
+    <condition n="gravity" pn="Gravity" ov="point,line,surface,volume" ovm="node" help="Acceleration of gravity on the group (/GRAV)">
+      <value n="direction" pn="Direction" v="Z" editable="0" values="X,Y,Z"/>
+      <value n="value" pn="Acceleration" v="-9.81" unit_magnitude="Acceleration" units="m/s^2" string_is="double"/>
       <value n="curve" pn="Curve" v="Constant" editable="0" values="[OpenCourant::Names %W curve]" help="The value is multiplied by this curve"/>
     </condition>
   </container>
@@ -106,9 +176,14 @@
 
   <container n="output" pn="Output">
     <value n="dt_anim" pn="Results interval" v="1" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
-    <value n="dt_th" pn="Time history interval" v="0.1" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
+    <value n="dt_th" pn="Curves interval" v="0.1" unit_magnitude="T" units="ms" string_is="double_positive_non_zero"/>
     <value n="vonmises" pn="Von Mises stress" v="Yes" values="Yes,No"/>
     <value n="plastic" pn="Plastic strain" v="Yes" values="Yes,No"/>
     <value n="vel" pn="Velocity" v="Yes" values="Yes,No"/>
+    <condition n="history" pn="Curves of a group" ov="point,line,surface,volume" ovm="node" help="Curves over time (/TH/NODE). The energies, and the forces on walls, contacts and springs, are always saved">
+      <value n="displacement" pn="Displacement" v="Yes" values="Yes,No" help="Mean of the group"/>
+      <value n="velocity" pn="Velocity" v="No" values="Yes,No" help="Mean of the group"/>
+      <value n="reaction" pn="Reaction force" v="No" values="Yes,No" help="Total force of the supports and imposed velocities on the group. It also counts the loads applied to its own nodes"/>
+    </condition>
   </container>
 </opencourant_data>

@@ -8,6 +8,7 @@ proc GiD_Event_InitProblemtype { dir } {
     GiD_RegisterEvent GiD_Event_AfterWriteCalculationFile OpenCourant::OnWrite PROBLEMTYPE opencourant
     GiD_RegisterEvent GiD_Event_SelectGIDBatFile OpenCourant::BatArguments PROBLEMTYPE opencourant
     GiD_RegisterEvent GiD_Event_BeforeRunCalculation OpenCourant::BeforeRun PROBLEMTYPE opencourant
+    GiD_RegisterEvent GiD_Event_AfterLoadResults OpenCourant::LoadCurves PROBLEMTYPE opencourant
     GiD_RegisterPluginAddedMenuProc OpenCourant::Menu
     OpenCourant::Menu
     if { ![GidUtils::IsTkDisabled] } {

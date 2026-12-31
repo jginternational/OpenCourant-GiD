@@ -81,3 +81,16 @@ proc OpenCourant::BeforeRun { batfilename basename dir problemtypedir gidexe arg
     set ::env(OPENCOURANT_FOLDER) [OpenCourant::Folder]
     return ""
 }
+
+# curves over time (<model>.grf). GiD only opens them by itself if the model also has a .vv file (saved views)
+proc OpenCourant::LoadCurves { results } {
+    set file [regsub {(\.post)?(\.(res|msh|bin))?$} $results {}].grf
+    foreach set [GiD_GraphSet list] {
+        if { [llength [GiD_Graph list $set]] } {
+            return
+        }
+    }
+    if { [file exists $file] } {
+        GiD_Process Mescape Results Graphs ReadGraph $file escape
+    }
+}
