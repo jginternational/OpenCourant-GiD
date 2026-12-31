@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenCourant in GiD: User guide</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#222;background:#fff}
+h1,h2{line-height:1.2}h2{margin-top:2.2rem;border-bottom:1px solid #ccc}code{background:#eee;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
+th{background:#f3f3f3}img{max-width:100%}a{color:#0b62a8}
+@media(prefers-color-scheme:dark){body{color:#ddd;background:#1c1c1c}code,th{background:#333}a{color:#7bbcf0}}
+</style>
+</head>
+<body>
+<!-- built by tools/build_help.py from docs/guide.md: do not edit -->
+<h1>User guide</h1>
+<p><img src="window.png" alt="The ball example in GiD, with the data tree on the left"></p>
+<h2>First steps</h2>
+<ol>
+<li>Choose the problem type in <strong>Data &gt; Problem type &gt; opencourant</strong>. The data tree opens and an <strong>OpenCourant</strong> menu appears.
+</li>
+<li>Open <strong>OpenCourant &gt; Examples &gt; Tube against a wall</strong>. It draws, fills in and meshes a complete model.
+</li>
+<li>Save it and choose <strong>Calculate &gt; Calculate</strong> (F5). The first time, GiD asks for the OpenCourant folder: the one that contains <code>exec</code> and <code>hm_cfg_files</code>. To change it later, use <strong>OpenCourant &gt; OpenCourant folder...</strong>
+</li>
+<li>When it finishes, press <strong>Postprocess</strong>.
+</li></ol>
+<h2>Workflow with your own model</h2>
+<ol>
+<li>Draw or import the parts: mid-surfaces for shells, volumes for solids.
+</li>
+<li>Create one group per part, plus any you need for supports, loads, contacts, velocities, masses and walls.
+</li>
+<li>Fill in the data tree.
+</li>
+<li>Mesh with linear triangles or quadrilaterals (shells), tetrahedra or hexahedra (solids). If you change the groups after meshing, mesh again.
+</li>
+<li>Save the model and choose <strong>Calculate &gt; Calculate</strong> (F5).
+</li>
+<li>When it finishes, choose <strong>Files &gt; Postprocess</strong>.
+</li></ol>
+<h2>Data tree</h2>
+<table>
+<tr><th>Section</th><th>What you enter</th><th>Notes</th></tr>
+<tr><td>Units</td><td>geometry unit</td><td>starts as mm. Check it before running</td></tr>
+<tr><td>Analysis</td><td>end time, threads</td><td></td></tr>
+<tr><td>Materials</td><td>behaviour, density, E, Poisson, a, b, n</td><td>Johnson-Cook: stress = a + b · (plastic strain)^n. To create another, right-click "Steel" and choose <strong>Copy</strong>. Elastic: only density, E and Poisson</td></tr>
+<tr><td>Properties</td><td>shell: thickness, integration points; solid: type of hexahedron</td><td>for another thickness, copy "Shell" in the same way</td></tr>
+<tr><td>Shell parts, Solid parts</td><td>group, property, material</td><td>every element must be in exactly one Part</td></tr>
+<tr><td>Curves</td><td>pairs of time (ms) and factor</td><td><code>0 0; 2 1</code> rises from 0 to 1 in 2 ms and stays at 1</td></tr>
+<tr><td>Constraints and loads &gt; Fixed</td><td>displacements and rotations to fix</td><td>solids have no rotations</td></tr>
+<tr><td>Constraints and loads &gt; Imposed velocity</td><td>direction, value, curve</td><td>velocity = value x curve</td></tr>
+<tr><td>Constraints and loads &gt; Force</td><td>total or per node, direction, value, curve</td><td>the total is shared equally between the nodes</td></tr>
+<tr><td>Contacts &gt; Contact surface</td><td>nodes that touch it, friction, gap</td><td>see below</td></tr>
+<tr><td>Rigid bodies &gt; Rigid body</td><td>group, added mass</td><td>see below</td></tr>
+<tr><td>Initial conditions &gt; Velocity</td><td>Vx, Vy, Vz of the group</td><td></td></tr>
+<tr><td>Masses &gt; Added mass</td><td>total mass of the group, or mass of each node</td><td>the total is shared equally between the nodes</td></tr>
+<tr><td>Rigid walls &gt; Rigid plane</td><td>point, normal, search distance</td><td>infinite, fixed, frictionless plane</td></tr>
+<tr><td>Output</td><td>intervals and fields</td><td>displacement is always saved</td></tr>
+</table>
+<p>For a rigid wall, the group holds the nodes that may touch it, and the normal points towards the part. Nodes closer than the search distance are also included.</p>
+<p><strong>Contact.</strong> The group is a surface: shells, or faces of solids. In "Nodes that touch it", choose the group on the other side, or leave "(itself)" for the folds of one part. With gap 0, OpenCourant computes the distance at which contact starts:</p>
+<ul>
+<li>If the group is a face of a solid, half the thickness of the shells that touch it.
+</li>
+<li>If the group is a shell, at least its whole thickness. Leave that space between the parts in the geometry.
+</li></ul>
+<p>So between a shell and a solid, the best choice is the face of the solid as the group, and the shell as the nodes that touch it.</p>
+<p><strong>Rigid bodies.</strong> All the nodes of the group move together. To fix, push or move the body, use <strong>the same group</strong> in Constraints and loads. A rigid body cannot touch a rigid wall, and the model needs at least one deformable part.</p>
+<h2>Examples</h2>
+<p>They are in <strong>OpenCourant &gt; Examples</strong>. Each one starts a new model.</p>
+<table>
+<tr><th>Example</th><th>Shows</th><th>Result</th></tr>
+<tr><td>Tube against a wall</td><td>shells, initial velocity, added mass, rigid wall</td><td>the tube folds; explained step by step below</td></tr>
+<tr><td>Steel bar in tension</td><td>solids, planes of symmetry, imposed velocity with a curve</td><td>at 1 ms, von Mises stress of 0.322 GPa and plastic strain of 0.0425, the same as the exact solution</td></tr>
+<tr><td>Ball against a plate</td><td>rigid body, contact between a solid and a shell, supports</td><td>the plate sinks 9.4 mm and the ball rebounds at 6.8 m/s</td></tr>
+</table>
+<p><img src="ball.png" alt="Ball against a plate: plastic strain at 1.05 ms"></p>
+<h2>Example step by step: tube against a wall</h2>
+<p>A square steel tube, 80 x 80 x 240 mm and 1.5 mm thick, with 100 kg on its upper end, hits a wall at 10 m/s.</p>
+<ol>
+<li><strong>Geometry.</strong> With <strong>Geometry &gt; Create &gt; Straight line</strong>, join the points <code>0,0,1</code>, <code>80,0,1</code>, <code>80,80,1</code> and <code>0,80,1</code>, and close the square at the first one. With <strong>Utilities &gt; Copy</strong>, copy the 4 lines with a translation of <code>0,0,240</code>, extruding surfaces. You get 4 surfaces.
+</li>
+<li><strong>Groups.</strong> <code>tube</code>: the 4 surfaces. <code>end</code>: the 4 upper lines.
+</li>
+<li><strong>Tree.</strong> Leave anything not listed here as it is.
+<ul>
+<li>Shell parts: group <code>tube</code>, property <code>Shell</code>, material <code>Steel</code>.
+</li>
+<li>Velocity: group <code>tube</code>, Vz = -10 m/s.
+</li>
+<li>Added mass: group <code>end</code>, "Group total", 100 kg.
+</li>
+<li>Rigid plane: group <code>tube</code>, point 0,0,0, normal 0,0,1, search distance 2 mm.
+</li></ul>
+</li>
+<li><strong>Mesh.</strong> Quadrilateral elements (<strong>Mesh &gt; Element type &gt; Quadrilateral</strong>) and a structured mesh (<strong>Mesh &gt; Structured &gt; Surfaces &gt; Assign number of divisions to surface lines</strong>): 10 divisions on the horizontal lines and 30 on the vertical ones. The mesh should have 1240 nodes and 1200 elements.
+</li>
+<li><strong>Run and view the results.</strong> There are 11 steps, from 0 to 10 ms. It takes less than a minute.
+</li></ol>
+<p>On Windows this gives a maximum shortening of 73.9 mm, a plastic strain of 0.95 and a von Mises stress of 0.54 GPa; on Linux, 73.3 mm, 0.95 and 0.54 GPa. <code>tests/test_examples.py</code> runs this same example without windows.</p>
+<p>Your values may differ: this tube is perfect, so the way it buckles depends on rounding. Just changing the order of the elements changes the result by up to 14%; with a 1 mm imperfection this no longer happens (<a href="https://github.com/jginternational/OpenCourant-GiD/blob/main/docs/phase0_windows.md">details</a>). There is no self-contact either, so the folds can pass through each other. To avoid it, add a contact on the group <code>tube</code>.</p>
+<h2>Calculation files</h2>
+<p>They are in the model folder. The case name is the model name with <code>_</code> in place of spaces, accented letters and other symbols.</p>
+<table>
+<tr><th>File</th><th>Contents</th></tr>
+<tr><td><code>&lt;case&gt;_0000.rad</code>, <code>&lt;case&gt;_0001.rad</code></td><td>input for the Starter (model) and the Engine (control)</td></tr>
+<tr><td><code>&lt;case&gt;_0000.out</code>, <code>&lt;case&gt;_0001.out</code></td><td>Starter and Engine listings</td></tr>
+<tr><td><code>&lt;case&gt;T01</code></td><td>wall time histories, in the solver's format; GiD does not read them</td></tr>
+<tr><td><code>&lt;case&gt;A001</code>, <code>A001.vtk</code>...</td><td>one result step each; they can be deleted after the run</td></tr>
+<tr><td><code>&lt;model&gt;.post.msh</code>, <code>&lt;model&gt;.post.res</code></td><td>results for GiD</td></tr>
+<tr><td><code>&lt;model&gt;.log</code>, <code>.err</code>, <code>.warn</code></td><td>output, errors and warnings of the run</td></tr>
+</table>
+<h2>Common problems</h2>
+<table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td>OpenCourant was not found</td><td>Select its folder in <strong>OpenCourant &gt; OpenCourant folder...</strong></td></tr>
+<tr><td>... is not an OpenCourant folder</td><td>Select the folder that contains <code>exec</code> and <code>hm_cfg_files</code>, from the version for your system</td></tr>
+<tr><td>N mesh elements are not in any Part</td><td>Add their surfaces or volumes to a group used in Shell parts or Solid parts</td></tr>
+<tr><td>Element N is in two Parts</td><td>A surface or volume is in two groups used in Parts: remove it from one</td></tr>
+<tr><td>Part ... has no elements / Group ... has no nodes</td><td>Mesh again: the group changed after meshing</td></tr>
+<tr><td>Node N of ... belongs to rigid body ...</td><td>Use the group of the rigid body, or leave its nodes out of the group</td></tr>
+<tr><td>All the nodes are in rigid bodies</td><td>Leave at least one deformable part</td></tr>
+<tr><td>Curve ...</td><td>Write pairs separated by <code>;</code>, with times that start at 0 and increase</td></tr>
+<tr><td>The mesh is quadratic</td><td>Choose <strong>Mesh &gt; Quadratic type &gt; Normal</strong> and mesh again</td></tr>
+<tr><td>The Starter reported errors</td><td>See <code>&lt;case&gt;_0000.out</code>, where the solver gives the reason</td></tr>
+<tr><td>The Engine did not finish properly</td><td>See <code>&lt;case&gt;_0001.out</code></td></tr>
+</table>
+</body>
+</html>

@@ -1,6 +1,15 @@
 # User guide
 
-## Workflow
+![The ball example in GiD, with the data tree on the left](img/window.png)
+
+## First steps
+1. Choose the problem type in **Data > Problem type > opencourant**. The data tree opens and an **OpenCourant** menu appears.
+2. Open **OpenCourant > Examples > Tube against a wall**. It draws, fills in and meshes a complete model.
+3. Save it and choose **Calculate > Calculate** (F5). The first time, GiD asks for the OpenCourant folder: the one that
+   contains `exec` and `hm_cfg_files`. To change it later, use **OpenCourant > OpenCourant folder...**
+4. When it finishes, press **Postprocess**.
+
+## Workflow with your own model
 1. Draw or import the parts: mid-surfaces for shells, volumes for solids.
 2. Create one group per part, plus any you need for supports, loads, contacts, velocities, masses and walls.
 3. Fill in the data tree.
@@ -13,8 +22,8 @@
 |---|---|---|
 | Units | geometry unit | starts as mm. Check it before running |
 | Analysis | end time, threads | |
-| Materials | behaviour, density, E, Poisson, a, b, n | Johnson-Cook: stress = a + b · (plastic strain)^n. Duplicate "Steel" to create another. Elastic: only density, E and Poisson |
-| Properties | shell: thickness, integration points; solid: type of hexahedron | duplicate "Shell" for another thickness |
+| Materials | behaviour, density, E, Poisson, a, b, n | Johnson-Cook: stress = a + b · (plastic strain)^n. To create another, right-click "Steel" and choose **Copy**. Elastic: only density, E and Poisson |
+| Properties | shell: thickness, integration points; solid: type of hexahedron | for another thickness, copy "Shell" in the same way |
 | Shell parts, Solid parts | group, property, material | every element must be in exactly one Part |
 | Curves | pairs of time (ms) and factor | `0 0; 2 1` rises from 0 to 1 in 2 ms and stays at 1 |
 | Constraints and loads > Fixed | displacements and rotations to fix | solids have no rotations |
@@ -31,12 +40,29 @@ For a rigid wall, the group holds the nodes that may touch it, and the normal po
 the search distance are also included.
 
 **Contact.** The group is a surface: shells, or faces of solids. In "Nodes that touch it", choose the group on the other
-side, or leave "(itself)" for the folds of one part. With gap 0, OpenCourant computes the distance at which contact starts.
+side, or leave "(itself)" for the folds of one part. With gap 0, OpenCourant computes the distance at which contact starts:
+
+- If the group is a face of a solid, half the thickness of the shells that touch it.
+- If the group is a shell, at least its whole thickness. Leave that space between the parts in the geometry.
+
+So between a shell and a solid, the best choice is the face of the solid as the group, and the shell as the nodes that
+touch it.
 
 **Rigid bodies.** All the nodes of the group move together. To fix, push or move the body, use **the same group** in
 Constraints and loads. A rigid body cannot touch a rigid wall, and the model needs at least one deformable part.
 
-## Example: tube against a wall
+## Examples
+They are in **OpenCourant > Examples**. Each one starts a new model.
+
+| Example | Shows | Result |
+|---|---|---|
+| Tube against a wall | shells, initial velocity, added mass, rigid wall | the tube folds; explained step by step below |
+| Steel bar in tension | solids, planes of symmetry, imposed velocity with a curve | at 1 ms, von Mises stress of 0.322 GPa and plastic strain of 0.0425, the same as the exact solution |
+| Ball against a plate | rigid body, contact between a solid and a shell, supports | the plate sinks 9.4 mm and the ball rebounds at 6.8 m/s |
+
+![Ball against a plate: plastic strain at 1.05 ms](img/ball.png)
+
+## Example step by step: tube against a wall
 A square steel tube, 80 x 80 x 240 mm and 1.5 mm thick, with 100 kg on its upper end, hits a wall at 10 m/s.
 
 1. **Geometry.** With **Geometry > Create > Straight line**, join the points `0,0,1`, `80,0,1`, `80,80,1` and `0,80,1`,
@@ -54,7 +80,7 @@ A square steel tube, 80 x 80 x 240 mm and 1.5 mm thick, with 100 kg on its upper
 5. **Run and view the results.** There are 11 steps, from 0 to 10 ms. It takes less than a minute.
 
 On Windows this gives a maximum shortening of 73.9 mm, a plastic strain of 0.95 and a von Mises stress of 0.54 GPa; on
-Linux, 73.3 mm, 0.95 and 0.54 GPa. `tests/test_problemtype_guide.py` runs this same example without windows.
+Linux, 73.3 mm, 0.95 and 0.54 GPa. `tests/test_examples.py` runs this same example without windows.
 
 Your values may differ: this tube is perfect, so the way it buckles depends on rounding. Just changing the order of the
 elements changes the result by up to 14%; with a 1 mm imperfection this no longer happens ([details](phase0_windows.md)).
@@ -76,7 +102,8 @@ symbols.
 ## Common problems
 | Message | What to do |
 |---|---|
-| OpenCourant was not found | Select its folder in **Calculate > OpenCourant folder...** |
+| OpenCourant was not found | Select its folder in **OpenCourant > OpenCourant folder...** |
+| ... is not an OpenCourant folder | Select the folder that contains `exec` and `hm_cfg_files`, from the version for your system |
 | N mesh elements are not in any Part | Add their surfaces or volumes to a group used in Shell parts or Solid parts |
 | Element N is in two Parts | A surface or volume is in two groups used in Parts: remove it from one |
 | Part ... has no elements / Group ... has no nodes | Mesh again: the group changed after meshing |
