@@ -36,7 +36,7 @@ The [user guide](docs/guide.md) explains the data tree and builds the tube in th
 | | Windows 11 | Linux (Ubuntu 24.04) |
 |---|---|---|
 | Calculation and conversion of results | yes | yes |
-| Building, writing, running and reading results in GiD, without windows | yes | no |
+| Building, writing, running and reading results in GiD, without windows | yes | yes |
 | Using the GiD windows | no | no |
 
 ## Documentation

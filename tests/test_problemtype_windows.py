@@ -18,7 +18,7 @@ proc Options { } {
   return $n
 }
 proc Windows { w } { set r [list $w]; foreach h [winfo children $w] { lappend r {*}[Windows $h] }; return $r }
-""" + HELPERS + """
+""" + HELPERS + r"""
 update; after 500; update
 puts $log "tk|[GidUtils::IsTkDisabled]"
 puts $log "menu|[Options]"

@@ -34,5 +34,4 @@ Launcher: Starter, Engine, `anim_to_vtk` for each step, `vtk2gid.py`. Result: `<
 3. Windows, installation, our own examples, help.
 
 ## Open points
-- Linux: the launcher has been tested; the problemtype still has to be tested inside GiD for Linux.
 - Should the `hm_cfg_files` definitions be reused to generate the tree? They are part of an AGPL repository.

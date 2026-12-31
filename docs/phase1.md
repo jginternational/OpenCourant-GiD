@@ -11,14 +11,18 @@ Run:
 - `tests/test_problemtype_windows.py`: menu, tree, drop-down lists and unloading with Tk, with GiD minimised.
 - `tests/test_problemtype_guide.py`: the tube drawn and meshed in GiD, as in [guide.md](guide.md).
 
-On Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`), without GiD:
+On Linux (WSL2, Ubuntu 24.04, OpenCourant `latest-20261005`):
+- The four `test_problemtype_*.py` tests, `test_gid_post.py` and `test_gid_mixed.py` with GiD 18.2.0-IR for Linux. The tube
+  built in GiD gives the Linux references. Ubuntu lacked `libXft` (package `libxft2`), which GiD needs to start.
 - `tests/test_tube.py` and `tests/test_cards.py`.
-- `tests/test_launcher.py`: `opencourant.unix.bat` with the arguments GiD passes, with spaces and accents in the paths.
+- `tests/test_launcher.py`: `opencourant.unix.bat` with the data GiD passes, with spaces and accents in the paths.
 - The `.rad` files GiD writes on Windows: on Linux, the tube of `test_problemtype_tube.py` gives the same as `test_tube.py`
   (70.33 mm; 0.8729; 0.4746 GPa), and the one in the guide gives 73.3 mm; 0.95; 0.54 GPa. All with 0 errors and 0 warnings.
 - GiD (on Windows) reads the results calculated on Linux correctly, checked with `tests/test_gid_post.py`.
 
-Not checked: the look and use of the windows (tree, folder selection, messages, calculation output) and GiD for Linux.
+Not checked: the look and use of the windows (tree, folder selection, messages, calculation output).
+
+GiD for Linux joins all the extra `.bat` arguments into one, so there the data travels in `OPENCOURANT_*` environment variables.
 
 Usage: [guide.md](guide.md). If no OpenCourant folder is selected, the `OC` environment variable is used.
 

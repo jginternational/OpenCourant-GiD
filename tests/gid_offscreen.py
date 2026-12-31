@@ -23,6 +23,8 @@ def run_tcl(script, timeout=60, images=True, windows=False):
         tcl.write_text(f'set log [open {{{log.as_posix()}}} w]\nfconfigure $log -encoding utf-8 -buffering line\n'
                        f'if {{[catch {{\n{script}\n}} err]}} {{ puts $log "ERROR $err" }}\nclose $log\nexit\n',
                        encoding="utf-8")
+        # without this, GiD with windows opens its first-run configuration dialog and waits for the user
+        Path(d, "gid.ini").write_text("OpenGL(Configured) 1\nTheme_configured 1\n")
         program = ([offscreen, "-offscreen", "1200x900", "-noredirect"] if images
                    else [normal, "-n2" if windows else "-n"])
         try:

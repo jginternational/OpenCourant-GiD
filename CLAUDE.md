@@ -13,7 +13,7 @@ format: `docs/rad_format.md`.
 - `opencourant.gid/` is the minimal shell problemtype (phase 1): see `docs/phase1.md` for what has and has not been checked.
 - `opencourant.gid/tools/run_case.py` chains Starter, Engine, anim_to_vtk and `vtk2gid.py` (Windows and Linux).
   `tools/run_case.sh` does the same on Linux and is what `tests/test_tube.py` uses there.
-- `tests/test_launcher.py` tests `run_case.py` and the `.unix.bat` without GiD. GiD for Linux has not been tested.
+- `tests/test_launcher.py` tests `run_case.py` and the `.unix.bat` without GiD.
 - `tests/test_tube.py` is the regression test, with per-platform references. Run it before and after changing anything.
   The perfect tube is very sensitive to element order and connectivity: see `docs/phase0_windows.md`.
 - `tests/test_gid_post.py` and `tests/test_gid_mixed.py` open the `.post.*` files in GiD without windows (18.2.0-IR).

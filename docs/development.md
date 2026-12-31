@@ -20,7 +20,7 @@ Variables: `OC` = OpenCourant folder; `GID` = GiD folder. Python 3 is enough, wi
 |---|---|---|
 | `tests/test_tube.py [FOLDER]` | OC | the whole chain with the tube in `reference/`, within 2% of each platform's values |
 | `tests/test_cards.py` | OC | `/SH3N` and `/ADMAS/1` |
-| `tests/test_launcher.py` | OC | `run_case.py` and, on Linux, `opencourant.unix.bat` with the arguments GiD passes |
+| `tests/test_launcher.py` | OC | `run_case.py` and, on Linux, `opencourant.unix.bat` with the data GiD passes |
 | `tests/test_gid_post.py FOLDER [CASE]` | GID | that GiD reads the results of `test_tube.py` exactly as they are in the VTK files |
 | `tests/test_gid_mixed.py` | GID | meshes with several element types |
 | `tests/test_problemtype_tube.py [FOLDER]` | GID, OC | the tube built in GiD gives the values of `test_tube.py` |
@@ -35,10 +35,11 @@ python tests/test_problemtype_tube.py
 ```
 On Linux:
 ```bash
-OC=/path/OpenCourant python3 tests/test_tube.py
+OC=/path/OpenCourant GID=/path/gid python3 tests/test_problemtype_tube.py
 ```
 
-The tests that use GiD have only been run on Windows; `tests/gid_offscreen.py` uses the Windows executable names.
+The tests start GiD with temporary preferences marked as already configured; otherwise GiD opens its first-run dialog and
+waits for the user.
 
 ## Rules
 - Before writing a new card, read its definition in OpenCourant's `hm_cfg_files/config/CFG/` and add a case that runs with

@@ -39,7 +39,8 @@ with tempfile.TemporaryDirectory() as d:
             return r.returncode
         bat = pt / "opencourant.unix.bat"
         check("the .unix.bat is executable", os.access(bat, os.X_OK))
-        return subprocess.run([bat, name, model, pt, "/path/gid", sys.executable, folder, "4", "TUBE"], env=env).returncode
+        return subprocess.run([bat, name, model, pt, "/path/gid"], env={
+            **env, "OPENCOURANT_PYTHON": sys.executable, "OPENCOURANT_FOLDER": folder, "OPENCOURANT_THREADS": "4", "OPENCOURANT_CASE": "TUBE"}).returncode
 
     code = launch(oc)
     err = (model / f"{name}.err").read_text(errors="replace")

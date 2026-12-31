@@ -50,11 +50,18 @@ proc OpenCourant::Python { } {
     return [expr {$python eq "" ? "python3" : $python}]
 }
 
-# after GiD's four arguments, the .bat receives: python, OpenCourant folder, threads and case name
+# data for the .bat: python, OpenCourant folder, threads and case name.
+# Windows: extra arguments, after GiD's four. Linux: environment, because GiD joins the extra arguments into a single one
 proc OpenCourant::BatArguments { directory basename } {
-    set bat [expr {$::tcl_platform(platform) eq "windows" ? "opencourant.win.bat" : "opencourant.unix.bat"}]
-    return [list $bat [OpenCourant::Python] [OpenCourant::Folder] \
+    set data [list [OpenCourant::Python] [OpenCourant::Folder] \
         [OpenCourant::Value [OpenCourant::Container analysis] threads] [OpenCourant::CaseName $basename]]
+    if { $::tcl_platform(platform) eq "windows" } {
+        return [list opencourant.win.bat {*}$data]
+    }
+    foreach name {PYTHON FOLDER THREADS CASE} value $data {
+        set ::env(OPENCOURANT_$name) $value
+    }
+    return [list opencourant.unix.bat]
 }
 
 proc OpenCourant::BeforeRun { batfilename basename dir problemtypedir gidexe args } {
