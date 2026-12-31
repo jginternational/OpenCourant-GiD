@@ -18,18 +18,35 @@ proc GiD_Event_InitProblemtype { dir } {
 proc GiD_Event_EndProblemtype { } {
     GiD_UnRegisterEvents PROBLEMTYPE opencourant
     GiD_UnRegisterPluginAddedMenuProc OpenCourant::Menu
+    OpenCourant::QuitarMenu
+    if { ![GidUtils::IsTkDisabled] } {
+        GiDMenu::UpdateMenus
+    }
 }
 
 namespace eval OpenCourant {
     variable dir ""
+    variable opcion_menu "Carpeta de OpenCourant..."
 }
 
 proc OpenCourant::Menu { } {
+    variable opcion_menu
     if { [GidUtils::IsTkDisabled] } {
         return
     }
-    GiDMenu::InsertOption "Calculate" [list "Carpeta de OpenCourant..."] end PRE OpenCourant::ElegirCarpeta "" "" insertafter _
+    # GiD puede llamar varias veces sin rehacer antes los menus
+    OpenCourant::QuitarMenu
+    GiDMenu::InsertOption "Calculate" [list $opcion_menu] end PRE OpenCourant::ElegirCarpeta "" "" insertafter _
     GiDMenu::UpdateMenus
+}
+
+proc OpenCourant::QuitarMenu { } {
+    variable opcion_menu
+    if { [GidUtils::IsTkDisabled] } {
+        return
+    }
+    # da error si el menu no existe
+    catch { GiDMenu::RemoveOption "Calculate" [list $opcion_menu] PRE _ }
 }
 
 # nombres de los blockdata de un tipo (material, lamina), para los desplegables de Parts

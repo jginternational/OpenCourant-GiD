@@ -6,8 +6,9 @@ import os, subprocess, sys, tempfile
 from pathlib import Path
 
 
-def run_tcl(script, timeout=60, imagenes=True):
-    """imagenes=False usa gid.exe -n: hace falta para calcular (gid_offscreen se bloquea al lanzar el .bat)."""
+def run_tcl(script, timeout=60, imagenes=True, ventanas=False):
+    """imagenes=False usa gid.exe -n: hace falta para calcular (gid_offscreen se bloquea al lanzar el .bat).
+    ventanas=True, ademas, carga Tk con la ventana minimizada (-n2)."""
     gid = Path(os.environ.get("GID") or sys.exit("define GID con la carpeta de instalacion de GiD"))
     env = dict(os.environ, GIDDEFAULT=str(gid), TCL_LIBRARY=str(gid / "scripts/tcl"),
                TK_LIBRARY=str(gid / "scripts/tk"), TCLLIBPATH="{" + (gid / "scripts/tcl").as_posix() + "}",
@@ -18,7 +19,7 @@ def run_tcl(script, timeout=60, imagenes=True):
                        f'if {{[catch {{\n{script}\n}} err]}} {{ puts $log "ERROR $err" }}\nclose $log\nexit\n',
                        encoding="utf-8")
         program = ([gid / "gid_Mesa/gid_offscreen.exe", "-offscreen", "1200x900", "-noredirect"] if imagenes
-                   else [gid / "gid.exe", "-n"])
+                   else [gid / "gid.exe", "-n2" if ventanas else "-n"])
         try:
             subprocess.run(program + ["-c2", Path(d, "gid.ini"), "-t", f"source -encoding utf-8 {{{tcl.as_posix()}}}"],
                            cwd=gid, env=env, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
