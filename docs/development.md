@@ -1,0 +1,46 @@
+# Development and tests
+
+## How it works
+1. GiD calls `OpenCourant::OnWrite` (`scripts/writing.tcl`), which checks the data and writes the two `.rad` files.
+   If something is wrong, it shows a message and cancels the run.
+2. `scripts/execution.tcl` passes GiD's Python, the OpenCourant folder, the number of threads and the case name to the
+   `.bat`.
+3. The `.bat` runs `tools/run_case.py`: Starter, Engine, `anim_to_vtk` for each step, and `tools/vtk2gid.py`.
+
+On Windows, `.win.bat` is interpreted by GiD, not by `cmd`. It supports few constructs (not `%~1`, for example).
+
+The card format is in [rad_format.md](rad_format.md), and the decisions are in [design.md](design.md) and
+[phase1.md](phase1.md).
+
+## Tests
+Variables: `OC` = OpenCourant folder; `GID` = GiD folder. Python 3 is enough, with no extra packages (tested with 3.11 and
+3.12). If you give a `FOLDER`, the calculation files are kept there.
+
+| Test | Needs | Checks |
+|---|---|---|
+| `tests/test_tube.py [FOLDER]` | OC | the whole chain with the tube in `reference/`, within 2% of each platform's values |
+| `tests/test_cards.py` | OC | `/SH3N` and `/ADMAS/1` |
+| `tests/test_launcher.py` | OC | `run_case.py` and, on Linux, `opencourant.unix.bat` with the arguments GiD passes |
+| `tests/test_gid_post.py FOLDER [CASE]` | GID | that GiD reads the results of `test_tube.py` exactly as they are in the VTK files |
+| `tests/test_gid_mixed.py` | GID | meshes with several element types |
+| `tests/test_problemtype_tube.py [FOLDER]` | GID, OC | the tube built in GiD gives the values of `test_tube.py` |
+| `tests/test_problemtype_guide.py [FOLDER]` | GID, OC | the example in [guide.md](guide.md) |
+| `tests/test_problemtype_data.py` | GID, OC | units, several Parts, error messages, saving and reopening |
+| `tests/test_problemtype_windows.py` | GID | menu, tree and unloading of the problemtype, with GiD minimised |
+
+In PowerShell:
+```powershell
+$env:OC = "C:\path\OpenCourant"; $env:GID = "C:\path\GiD"
+python tests/test_problemtype_tube.py
+```
+On Linux:
+```bash
+OC=/path/OpenCourant python3 tests/test_tube.py
+```
+
+The tests that use GiD have only been run on Windows; `tests/gid_offscreen.py` uses the Windows executable names.
+
+## Rules
+- Before writing a new card, read its definition in OpenCourant's `hm_cfg_files/config/CFG/` and add a case that runs with
+  0 errors and 0 warnings.
+- Do not copy models from OpenCourant's `qa-tests/` (CC BY-NC 4.0) or include its binaries (AGPL v3).

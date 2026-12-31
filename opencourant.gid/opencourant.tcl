@@ -1,13 +1,13 @@
-# Problemtype opencourant: eventos de GiD y procedimientos que llama el arbol (.spd)
+# Problemtype opencourant: GiD events and procedures called by the tree (.spd)
 
 proc GiD_Event_InitProblemtype { dir } {
     set ::OpenCourant::dir $dir
-    foreach script {escritura.tcl ejecucion.tcl} {
+    foreach script {writing.tcl execution.tcl} {
         uplevel #0 [list source -encoding utf-8 [file join $dir scripts $script]]
     }
-    GiD_RegisterEvent GiD_Event_AfterWriteCalculationFile OpenCourant::AlEscribir PROBLEMTYPE opencourant
-    GiD_RegisterEvent GiD_Event_SelectGIDBatFile OpenCourant::ArgumentosBat PROBLEMTYPE opencourant
-    GiD_RegisterEvent GiD_Event_BeforeRunCalculation OpenCourant::AntesDeCalcular PROBLEMTYPE opencourant
+    GiD_RegisterEvent GiD_Event_AfterWriteCalculationFile OpenCourant::OnWrite PROBLEMTYPE opencourant
+    GiD_RegisterEvent GiD_Event_SelectGIDBatFile OpenCourant::BatArguments PROBLEMTYPE opencourant
+    GiD_RegisterEvent GiD_Event_BeforeRunCalculation OpenCourant::BeforeRun PROBLEMTYPE opencourant
     GiD_RegisterPluginAddedMenuProc OpenCourant::Menu
     OpenCourant::Menu
     if { ![GidUtils::IsTkDisabled] } {
@@ -18,7 +18,7 @@ proc GiD_Event_InitProblemtype { dir } {
 proc GiD_Event_EndProblemtype { } {
     GiD_UnRegisterEvents PROBLEMTYPE opencourant
     GiD_UnRegisterPluginAddedMenuProc OpenCourant::Menu
-    OpenCourant::QuitarMenu
+    OpenCourant::RemoveMenu
     if { ![GidUtils::IsTkDisabled] } {
         GiDMenu::UpdateMenus
     }
@@ -26,34 +26,34 @@ proc GiD_Event_EndProblemtype { } {
 
 namespace eval OpenCourant {
     variable dir ""
-    variable opcion_menu "Carpeta de OpenCourant..."
+    variable menu_option "OpenCourant folder..."
 }
 
 proc OpenCourant::Menu { } {
-    variable opcion_menu
+    variable menu_option
     if { [GidUtils::IsTkDisabled] } {
         return
     }
-    # GiD puede llamar varias veces sin rehacer antes los menus
-    OpenCourant::QuitarMenu
-    GiDMenu::InsertOption "Calculate" [list $opcion_menu] end PRE OpenCourant::ElegirCarpeta "" "" insertafter _
+    # GiD may call this several times without rebuilding the menus first
+    OpenCourant::RemoveMenu
+    GiDMenu::InsertOption "Calculate" [list $menu_option] end PRE OpenCourant::ChooseFolder "" "" insertafter _
     GiDMenu::UpdateMenus
 }
 
-proc OpenCourant::QuitarMenu { } {
-    variable opcion_menu
+proc OpenCourant::RemoveMenu { } {
+    variable menu_option
     if { [GidUtils::IsTkDisabled] } {
         return
     }
-    # da error si el menu no existe
-    catch { GiDMenu::RemoveOption "Calculate" [list $opcion_menu] PRE _ }
+    # raises an error if the menu does not exist
+    catch { GiDMenu::RemoveOption "Calculate" [list $menu_option] PRE _ }
 }
 
-# nombres de los blockdata de un tipo (material, lamina), para los desplegables de Parts
-proc OpenCourant::Nombres { nodo tipo } {
-    set nombres [list]
-    foreach b [[$nodo ownerDocument] selectNodes [format_xpath {//blockdata[@n=%s]} $tipo]] {
-        lappend nombres [$b @name]
+# names of the blockdata of one type (material, shell), for the drop-down lists of Parts
+proc OpenCourant::Names { node type } {
+    set names [list]
+    foreach b [[$node ownerDocument] selectNodes [format_xpath {//blockdata[@n=%s]} $type]] {
+        lappend names [$b @name]
     }
-    return [join $nombres ,]
+    return [join $names ,]
 }

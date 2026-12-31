@@ -1,49 +1,49 @@
-# Problemtype de GiD para OpenCourant
+# GiD problemtype for OpenCourant
 
-Prepara modelos de láminas en [GiD](https://www.gidsimulation.com), los calcula con
-[OpenCourant](https://github.com/OpenCourant/OpenCourant) (FEM explícito, fork comunitario de OpenRadioss) y abre los
-resultados en el postproceso de GiD.
+Prepares shell models in [GiD](https://www.gidsimulation.com), runs them with
+[OpenCourant](https://github.com/OpenCourant/OpenCourant) (explicit FEM, a community fork of OpenRadioss) and opens the
+results in the GiD postprocessor.
 
-![Tubo cuadrado contra una pared rígida: deformación plástica a los 10 ms](docs/img/tubo.png)
+![Square tube against a rigid wall: plastic strain at 10 ms](docs/img/tube.png)
 
-**Versión 0.1, en desarrollo.** Sirve para láminas que chocan contra paredes rígidas planas. Todavía no hay contacto
-entre piezas, sólidos, fijaciones ni cargas.
+**Version 0.1, in development.** It handles shells that hit flat rigid walls. There is no contact between parts yet, and
+no solids, constraints or loads.
 
-## Qué incluye
-- Láminas de 3 y 4 nodos, repartidas en Parts (grupo + propiedad + material).
-- Material Johnson-Cook, sin efecto de velocidad de deformación ni de temperatura.
-- Velocidad inicial, masa añadida (total o por nodo) y paredes rígidas planas.
-- Datos en cualquier unidad de GiD; el modelo se escribe siempre en kg, mm y ms.
-- Resultados: desplazamiento, velocidad, von Mises y deformación plástica.
+## What it includes
+- Shells with 3 and 4 nodes, organised in Parts (group + property + material).
+- Johnson-Cook material, without strain rate or temperature effects.
+- Initial velocity, added mass (total or per node) and flat rigid walls.
+- Input in any GiD unit; the model is always written in kg, mm and ms.
+- Results: displacement, velocity, von Mises stress and plastic strain.
 
-## Requisitos
-- GiD 18.2 o posterior (probado con 18.2.0-IR).
-- OpenCourant para tu sistema, de su [página de descargas](https://github.com/OpenCourant/OpenCourant/releases)
-  (probado con `latest-20261005` y `latest-20261011`). No se distribuye aquí.
+## Requirements
+- GiD 18.2 or later (tested with 18.2.0-IR).
+- OpenCourant for your system, from its [releases page](https://github.com/OpenCourant/OpenCourant/releases)
+  (tested with `latest-20261005` and `latest-20261011`). It is not distributed here.
 
-No hace falta instalar Python: se usa el que trae GiD (en Linux, si no lo encuentra, el `python3` del sistema).
+You do not need to install Python: the one bundled with GiD is used (on Linux, the system `python3` if GiD's is not found).
 
-## Instalación
-1. Descomprime OpenCourant donde quieras.
-2. Descarga este repositorio y copia la carpeta `opencourant.gid` en la carpeta `problemtypes` de GiD.
-3. En GiD, elige el tipo de problema en **Data > Problem type > opencourant**.
-4. En **Calculate > Carpeta de OpenCourant...** indica la carpeta que contiene `exec` y `hm_cfg_files`. Se guarda para
-   las siguientes veces.
+## Installation
+1. Unzip OpenCourant wherever you like.
+2. Download this repository and copy the `opencourant.gid` folder into GiD's `problemtypes` folder.
+3. In GiD, choose the problem type in **Data > Problem type > opencourant**.
+4. In **Calculate > OpenCourant folder...**, select the folder that contains `exec` and
+   `hm_cfg_files`. It is remembered for later sessions.
 
-La [guía de uso](docs/guia.md) explica el árbol de datos y monta el tubo de la imagen paso a paso.
+The [user guide](docs/guide.md) explains the data tree and builds the tube in the picture step by step.
 
-## Qué está probado
+## What has been tested
 | | Windows 11 | Linux (Ubuntu 24.04) |
 |---|---|---|
-| Cálculo y conversión de resultados | sí | sí |
-| Montar, escribir, calcular y leer resultados en GiD, sin ventanas | sí | no |
-| Manejo de las ventanas de GiD | no | no |
+| Calculation and conversion of results | yes | yes |
+| Building, writing, running and reading results in GiD, without windows | yes | no |
+| Using the GiD windows | no | no |
 
-## Documentación
-- [Guía de uso](docs/guia.md): árbol, ejemplo, ficheros y problemas frecuentes.
-- [Desarrollo y pruebas](docs/desarrollo.md): cómo está hecho y cómo ejecutar los tests.
-- [Diseño y fases](docs/diseno.md), [formato .rad comprobado](docs/formato_rad.md).
-- Informes: [fase 0, cadena de cálculo](docs/fase0_windows.md); [fase 1, problemtype de láminas](docs/fase1.md).
+## Documentation
+- [User guide](docs/guide.md): data tree, example, files and common problems.
+- [Development and tests](docs/development.md): how it works and how to run the tests.
+- [Design and phases](docs/design.md), [verified .rad format](docs/rad_format.md).
+- Reports: [phase 0, calculation chain](docs/phase0_windows.md); [phase 1, shell problemtype](docs/phase1.md).
 
-## Licencia
-Este repositorio no declara todavía una licencia. OpenCourant es un programa aparte, con licencia AGPL v3.
+## Licence
+This repository does not declare a licence yet. OpenCourant is a separate program, licensed under AGPL v3.

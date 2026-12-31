@@ -6,8 +6,8 @@
     <MinimumGiDVersion>18.2.0</MinimumGiDVersion>
     <CustomLibAutomatic>1</CustomLibAutomatic>
     <CustomLibNativeGroups>1</CustomLibNativeGroups>
-    <ShortDescription>Interfaz para OpenCourant (FEM explícito)</ShortDescription>
-    <Description>Prepara modelos de láminas para OpenCourant, lanza el cálculo y carga los resultados. OpenCourant se instala aparte.</Description>
-    <NewsInVersion version="0.1" date="2026-12-31">Primera versión: láminas, Johnson-Cook, velocidad inicial, masa añadida y pared rígida plana.</NewsInVersion>
+    <ShortDescription>Interface for OpenCourant (explicit FEM)</ShortDescription>
+    <Description>Prepares shell models for OpenCourant, runs the calculation and loads the results. OpenCourant is installed separately.</Description>
+    <NewsInVersion version="0.1" date="2026-12-31">First version: shells, Johnson-Cook, initial velocity, added mass and flat rigid wall.</NewsInVersion>
   </Program>
 </Infoproblemtype>

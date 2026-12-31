@@ -2,7 +2,7 @@
 # OutputFile: "$2/$1.log"
 # ErrorFile: "$2/$1.err"
 # WarningFile: "$2/$1.warn"
-# $5 = python, $6 = carpeta de OpenCourant, $7 = hilos, $8 = nombre del caso (ver scripts/ejecucion.tcl)
-# Sin probar en GiD para Linux.
+# $5 = python, $6 = OpenCourant folder, $7 = threads, $8 = case name (see scripts/execution.tcl)
+# Not tested in GiD for Linux.
 cd "$2" || exit 1
-"$5" -E "$3/tools/run_case.py" "$8" --salida "$1" --oc "$6" --hilos "$7" > "$2/$1.log" 2> "$2/$1.err"
+"$5" -E "$3/tools/run_case.py" "$8" --output "$1" --oc "$6" --threads "$7" > "$2/$1.log" 2> "$2/$1.err"

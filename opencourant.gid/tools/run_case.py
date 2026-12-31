@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Starter -> Engine -> anim_to_vtk -> post de GiD, sin bash.
+"""Starter -> Engine -> anim_to_vtk -> GiD post files, without bash.
 
-Uso: run_case.py CASO [--salida MODELO] [--oc CARPETA] [--hilos N]
-Se ejecuta en la carpeta con CASO_0000.rad y CASO_0001.rad, y deja MODELO.post.msh y MODELO.post.res.
-Sin --oc usa la variable OC; sin --hilos, OMP_NUM_THREADS o 4. Los errores salen por stderr (GiD los
-muestra) y los avisos del Starter quedan en MODELO.warn.
+Usage: run_case.py CASE [--output MODEL] [--oc FOLDER] [--threads N]
+Runs in the folder with CASE_0000.rad and CASE_0001.rad, and leaves MODEL.post.msh and MODEL.post.res.
+Without --oc it uses the OC variable; without --threads, OMP_NUM_THREADS or 4. Errors go to stderr (GiD
+shows them) and Starter warnings are left in MODEL.warn.
 """
 import argparse
 import gzip
@@ -17,16 +17,16 @@ from pathlib import Path
 
 import vtk2gid
 
-# plataforma -> (sufijo de los ejecutables, subcarpeta de extlib)
+# platform -> (executable suffix, extlib subfolder)
 PLATFORMS = {"win32": ("win64.exe", "win64"), "linux": ("linux64_gf", "linux64")}
 
 
-def solver_env(oc, lib, hilos=None):
+def solver_env(oc, lib, threads=None):
     env = dict(os.environ)
     env["RAD_CFG_PATH"] = str(oc / "hm_cfg_files")
     env["RAD_H3D_PATH"] = str(oc / "extlib/h3d/lib" / lib)
-    if hilos:
-        env["OMP_NUM_THREADS"] = str(hilos)
+    if threads:
+        env["OMP_NUM_THREADS"] = str(threads)
     env.setdefault("OMP_NUM_THREADS", "4")
     if sys.platform == "win32":
         env["KMP_STACKSIZE"] = "400m"
@@ -43,27 +43,27 @@ def read_text(path):
     return Path(path).read_text(encoding="utf-8", errors="replace") if Path(path).exists() else ""
 
 
-def run_case(case, salida=None, oc=None, hilos=None):
+def run_case(case, output=None, oc=None, threads=None):
     cwd = Path.cwd()
-    salida = salida or case
-    oc = Path(oc or os.environ.get("OC") or sys.exit("define OC con la carpeta de OpenCourant")).resolve()
+    output = output or case
+    oc = Path(oc or os.environ.get("OC") or sys.exit("set OC to the OpenCourant folder")).resolve()
     suffix, lib = PLATFORMS[sys.platform]
-    env = solver_env(oc, lib, hilos)
+    env = solver_env(oc, lib, threads)
 
     def program(name):
         path = oc / "exec" / f"{name}_{suffix}"
         if not path.is_file():
-            sys.exit(f"no existe {path}: revisa OC")
+            sys.exit(f"{path} does not exist: check OC")
         return str(path)
 
-    # restos de un calculo anterior: se mezclarian con los pasos nuevos
+    # leftovers from a previous run: they would mix with the new steps
     for old in cwd.iterdir():
         if re.fullmatch(re.escape(case) + r"A\d{3}(\.gz|\.vtk)?", old.name):
             old.unlink()
-    for name in (f"{salida}.post.msh", f"{salida}.post.res", f"{salida}.warn", f"{case}_0000.out", f"{case}_0001.out"):
+    for name in (f"{output}.post.msh", f"{output}.post.res", f"{output}.warn", f"{case}_0000.out", f"{case}_0001.out"):
         (cwd / name).unlink(missing_ok=True)
 
-    # stderr del solver a stdout: GiD toma por error cualquier cosa que llegue a stderr
+    # solver stderr to stdout: GiD treats anything on stderr as an error
     def solve(name, *args):
         sys.stdout.flush()
         return subprocess.run([program(name), *args], cwd=cwd, env=env, stderr=subprocess.STDOUT).returncode
@@ -71,22 +71,22 @@ def run_case(case, salida=None, oc=None, hilos=None):
     code = solve("starter", "-i", f"{case}_0000.rad", "-np", "1")
     listing = read_text(cwd / f"{case}_0000.out")
     if code or not re.search(r"^ +0 ERROR\(S\)", listing, re.M):
-        sys.exit(f"Starter con errores (codigo {code}), revisar {case}_0000.out")
+        sys.exit(f"The Starter reported errors (code {code}): see {case}_0000.out")
     if not re.search(r"^ +0 WARNING\(S\)", listing, re.M):
-        msg = f"El Starter da avisos: revisar {case}_0000.out"
-        print("AVISO:", msg)
-        (cwd / f"{salida}.warn").write_text(msg + "\n", encoding="utf-8")
+        msg = f"The Starter gave warnings: see {case}_0000.out"
+        print("WARNING:", msg)
+        (cwd / f"{output}.warn").write_text(msg + "\n", encoding="utf-8")
 
     code = solve("engine", "-i", f"{case}_0001.rad")
     if code or "NORMAL TERMINATION" not in read_text(cwd / f"{case}_0001.out"):
-        sys.exit(f"Engine no termino bien (codigo {code}), revisar {case}_0001.out")
+        sys.exit(f"The Engine did not finish properly (code {code}): see {case}_0001.out")
 
     for z in cwd.glob(f"{case}A[0-9][0-9][0-9].gz"):
         z.with_suffix("").write_bytes(gzip.decompress(z.read_bytes()))
         z.unlink()
     anims = sorted(cwd.glob(f"{case}A[0-9][0-9][0-9]"))
     if not anims:
-        sys.exit("el Engine no ha escrito ficheros de animacion")
+        sys.exit("the Engine wrote no animation files")
     to_vtk = program("anim_to_vtk")
 
     def convert(anim):
@@ -97,14 +97,14 @@ def run_case(case, salida=None, oc=None, hilos=None):
 
     with ThreadPoolExecutor(4) as pool:
         steps = list(pool.map(convert, anims))
-    vtk2gid.main(str(cwd / salida), steps)
+    vtk2gid.main(str(cwd / output), steps)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("caso")
-    parser.add_argument("--salida")
+    parser.add_argument("case")
+    parser.add_argument("--output")
     parser.add_argument("--oc")
-    parser.add_argument("--hilos", type=int)
+    parser.add_argument("--threads", type=int)
     a = parser.parse_args()
-    run_case(a.caso, a.salida, a.oc, a.hilos)
+    run_case(a.case, a.output, a.oc, a.threads)

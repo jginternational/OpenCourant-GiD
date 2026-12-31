@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Convierte los VTK ASCII de anim_to_vtk en CASO.post.msh + CASO.post.res de GiD.
+"""Converts the ASCII VTK files from anim_to_vtk into GiD's CASE.post.msh + CASE.post.res.
 
-Uso: vtk2gid.py SALIDA paso001.vtk paso002.vtk ...
-La malla (sin deformar) se toma del primer fichero, que debe ser el instante 0.
-Se omiten las entidades auxiliares (ELEMENT_ID <= 0, p. ej. el dibujo de la pared rigida).
+Usage: vtk2gid.py OUTPUT step001.vtk step002.vtk ...
+The (undeformed) mesh is taken from the first file, which must be time 0.
+Auxiliary entities are skipped (ELEMENT_ID <= 0, e.g. the drawing of the rigid wall).
 """
 import sys
 
-# tipo VTK -> (tipo GiD, nodos)
+# VTK type -> (GiD type, nodes)
 KINDS = {3: ("Linear", 2), 5: ("Triangle", 3), 9: ("Quadrilateral", 4),
          10: ("Tetrahedra", 4), 12: ("Hexahedra", 8)}
 DIMS = {3: 1, 5: 2, 9: 2, 10: 3, 12: 3}
@@ -93,19 +93,19 @@ def main(base, paths):
             for name, (where, v) in step["scalars"].items():
                 if where != "CELL_DATA" or name in ("ELEMENT_ID", "PART_ID", "EROSION_STATUS"):
                     continue
-                # anim_to_vtk rellena con ceros los campos de otra dimension
+                # anim_to_vtk fills the fields of other dimensions with zeros
                 prefix = name.split("_")[0]
                 cells = [c for kind, group in keep.items() for c in group
                          if not prefix.endswith("DELEM") or prefix == f"{DIMS[kind]}DELEM"]
                 if not cells:
                     continue
-                # GP_ELEMENT_1 (interno de GiD) vale para cualquier tipo de elemento: con un conjunto por
-                # tipo, GiD parte el campo y no deja ver triangulos y cuadrilateros a la vez
+                # GP_ELEMENT_1 (internal to GiD) works for any element type: with one set per type,
+                # GiD splits the field and cannot show triangles and quadrilaterals together
                 f.write(f'Result "{name}" "OpenCourant" {t:.9g} Scalar OnGaussPoints "GP_ELEMENT_1"\nValues\n')
                 for c in cells:
                     f.write(f"{elem_ids[c]} {v[c]:.7g}\n")
                 f.write("End Values\n")
-    print(f"{len(used)} nodos, {sum(map(len, keep.values()))} elementos, {len(paths)} pasos")
+    print(f"{len(used)} nodes, {sum(map(len, keep.values()))} elements, {len(paths)} steps")
 
 
 if __name__ == "__main__":

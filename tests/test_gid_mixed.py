@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""vtk2gid.py con barras, laminas y solidos mezclados (VTK sintetico, no sale del solver), leido en GiD.
+"""vtk2gid.py with mixed bars, shells and solids (synthetic VTK, not from the solver), read in GiD.
 
-Uso: GID=<carpeta de GiD> python tests/test_gid_mixto.py
+Usage: GID=<GiD folder> python tests/test_gid_mixed.py
 """
 import sys, tempfile
 from pathlib import Path
@@ -15,7 +15,7 @@ CELLS = [(12, range(8)), (10, (4,5,7,10)), (9, (1,8,9,2)), (5, (1,8,5)), (3, (8,
 
 
 def write_vtk(path, t):
-    out = ["# vtk DataFile Version 3.0", "mixto", "ASCII", "DATASET UNSTRUCTURED_GRID", "FIELD FieldData 1",
+    out = ["# vtk DataFile Version 3.0", "mixed", "ASCII", "DATASET UNSTRUCTURED_GRID", "FIELD FieldData 1",
            "TIME 1 1 double", t, f"POINTS {len(PTS)} float"] + ["%g %g %g" % p for p in PTS]
     out += [f"CELLS {len(CELLS)} {sum(len(c) + 1 for _, c in CELLS)}"] + [" ".join(map(str, [len(c), *c])) for _, c in CELLS]
     out += [f"CELL_TYPES {len(CELLS)}"] + [k for k, _ in CELLS]
@@ -37,15 +37,15 @@ GiD_Process Mescape Postprocess escape escape escape escape
 GiD_Process Mescape Files Read {{{Path(d, 'M').as_posix()}.post.res}} escape
 foreach type {{Line Triangle Quadrilateral Tetrahedra Hexahedra}} {{ puts $log "$type|[GiD_Info Mesh -post NumElements $type]" }}
 GiD_Process Mescape Results AnalysisSel OpenCourant [lindex [GiD_Info postprocess get all_steps OpenCourant] end] escape escape
-puts $log "resultados|[GiD_Info postprocess get cur_results_list contour_fill]"
+puts $log "results|[GiD_Info postprocess get cur_results_list contour_fill]"
 foreach field {{1DELEM_F 2DELEM_VM 3DELEM_VM}} {{
   GiD_Process Mescape Results ContourFill $field $field escape
   puts $log "[GiD_Info postprocess get cur_result]|[GiD_Info postprocess get cur_contour_limits]"
 }}""")
 
 expected = [[t, "1"] for t in ("Line", "Triangle", "Quadrilateral", "Tetrahedra", "Hexahedra")]
-expected += [["resultados", "1DELEM_F 2DELEM_VM 3DELEM_VM Displacement"],
+expected += [["results", "1DELEM_F 2DELEM_VM 3DELEM_VM Displacement"],
              ["1DELEM_F", "6 6"], ["2DELEM_VM", "4 5"], ["3DELEM_VM", "2 3"]]
 for got, want in zip(rows, expected):
-    print("ok " if got == want else "MAL", got, "" if got == want else f"(esperado {want})")
+    print("ok " if got == want else "BAD", got, "" if got == want else f"(expected {want})")
 sys.exit(0 if rows == expected else 1)

@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
+/output/
 /salidas/
-# salidas del solver y del postproceso
+# solver and postprocess output
 *.rst
 *.out
 *.post.msh
@@ -9,5 +10,5 @@ __pycache__/
 *A[0-9][0-9][0-9]
 *A[0-9][0-9][0-9].vtk
 *T[0-9][0-9]
-# binarios de OpenCourant (AGPL v3): nunca en el repo
+# OpenCourant binaries (AGPL v3): never in the repo
 /OpenCourant/
